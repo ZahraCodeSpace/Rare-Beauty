@@ -1,0 +1,432 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+import {
+  Box,
+  Button,
+  Chip,
+  Typography,
+} from "@mui/material";
+
+import { useCartStore } from "../../store/useCartStore";
+
+// ==========================================
+// PRODUCT COLOR PALETTE
+// ==========================================
+
+const swatchColors = {
+  // Lip Butter Balm
+  "mocha bonbon": "#B78362",
+  "vanilla beige": "#D8C2A3",
+  "pink sugar": "#E8AFC4",
+  "brown sugar": "#985B43",
+  "pink guava": "#D95778",
+  "sugar plum": "#84425D",
+  vanilla: "#E6D3B0",
+  "strawberry soft serve": "#EA9FB5",
+  "toasted marshmallow": "#D5B39A",
+  "iced coffee": "#815744",
+  "hot cocoa": "#674237",
+  cherry: "#C32F4D",
+  poppy: "#D64A43",
+  "sweet mint": "#9DBF9F",
+
+  // Body Butter Balm
+  "pistachio milk": "#A8B987",
+
+  // Bronzer Butter Balm
+  sand: "#D6AE7F",
+  clay: "#B97854",
+  dune: "#C9974D",
+  desert: "#915B3F",
+  haze: "#744A3D",
+  sienna: "#75463B",
+
+  // Blush Butter Balm
+  "soft strawberry": "#D36D7E",
+  "pink sunset": "#E78A72",
+  "sweet rosé": "#D987A1",
+  "toasted terracotta": "#A95E49",
+  "dusty rose": "#B36F82",
+  "berry spritz": "#963A59",
+  "pink guava blush": "#D85F7E",
+
+  // SoftLine Lip Liner
+  sugar: "#C17F8B",
+  toffee: "#956044",
+  rosé: "#B96679",
+  latte: "#89664E",
+  pecan: "#86563F",
+  cinnamon: "#A04E39",
+  espresso: "#49332D",
+  brownie: "#704333",
+
+  // Flushed Lip Stain
+  almond: "#AF7758",
+  slipper: "#D4778D",
+  rosette: "#A84D6D",
+  maple: "#92513D",
+  plum: "#703B59",
+  mocha: "#79503F",
+
+  // Sheer Skin Tint
+  "shade 1": "#F0CDB0",
+  "shade 2.5": "#E3B18D",
+  "shade 5": "#C48660",
+  "shade 10": "#805038",
+
+  // Dream Lip Oil
+  "pink cloud": "#DF9EB6",
+  "rose bud": "#BD6987",
+  "bare sand": "#C4A184",
+  "warm beige": "#AD7959",
+  "blush dreams": "#CE727E",
+  "soft mauve": "#99677D",
+  "midnight berry": "#66354C",
+  "rosewood nights": "#804A4B",
+
+  // Illuminating Drops
+  bronzing: "#AD7044",
+  illuminating: "#DDB875",
+};
+
+// ==========================================
+// GET COLOR FOR EACH SHADE
+// ==========================================
+
+function getSwatchColor(name, index) {
+  const normalizedName = name.trim().toLowerCase();
+
+  const fallbackColors = [
+    "#C96F82",
+    "#B98561",
+    "#A36B76",
+    "#D9A36F",
+  ];
+
+  return (
+    swatchColors[normalizedName] ||
+    fallbackColors[index % fallbackColors.length]
+  );
+}
+
+// ==========================================
+// PRODUCT CARD
+// ==========================================
+
+export default function ProductCard({ product }) {
+  // Read colors from API
+  const colors = product.colors
+    ? product.colors
+        .split(",")
+        .map((color) => color.trim())
+        .filter(Boolean)
+    : [];
+
+  // Selected color
+  const [selectedShade, setSelectedShade] = useState(
+    product.shade || colors[0] || ""
+  );
+
+  const [added, setAdded] = useState(false);
+
+  // Zustand cart
+  const addItem = useCartStore((state) => state.addItem);
+
+  // The shop card always uses the product's main avatar.
+  // Selecting a shade does not change the card image.
+  const currentImage = product.avatar;
+
+  // Format price
+  const price = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(Number(product.price) || 0);
+
+  // Add selected product to bag
+  const handleAddToBag = () => {
+    addItem(product, selectedShade);
+    setAdded(true);
+  };
+
+  return (
+    <Box
+      component="article"
+      sx={{
+        height: "100%",
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "transparent",
+      }}
+    >
+      {/* PRODUCT IMAGE */}
+
+      <Link
+        href={`/products/${product.id}`}
+        style={{
+          display: "block",
+          textDecoration: "none",
+        }}
+      >
+        <Box
+          sx={{
+            position: "relative",
+            width: "100%",
+            aspectRatio: "1 / 1",
+            overflow: "hidden",
+            bgcolor: "#F2F0ED",
+          }}
+        >
+          {/* PRODUCT BADGE */}
+
+          {product.badge && (
+            <Chip
+              label={product.badge}
+              size="small"
+              sx={{
+                position: "absolute",
+                zIndex: 2,
+                top: 12,
+                left: 12,
+                height: 25,
+                borderRadius: 5,
+                bgcolor: "#fff",
+                color: "#292421",
+                fontSize: 9,
+                fontWeight: 700,
+                letterSpacing: "0.07em",
+                "& .MuiChip-label": {
+                  px: 1.3,
+                },
+              }}
+            />
+          )}
+
+          {/* PRODUCT IMAGE */}
+
+          <Box
+            component="img"
+            src={currentImage}
+            alt={`${product.name} ${selectedShade}`}
+            loading="lazy"
+            sx={{
+              width: "100%",
+              height: "100%",
+              display: "block",
+              objectFit: "contain",
+              transition:
+                "transform 0.45s ease, opacity 0.2s ease",
+              "&:hover": {
+                transform: "scale(1.05)",
+              },
+            }}
+          />
+        </Box>
+      </Link>
+
+      {/* PRODUCT INFORMATION */}
+
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          minWidth: 0,
+          pt: 2,
+        }}
+      >
+        {/* PRODUCT NAME */}
+
+        <Box
+          sx={{
+            minHeight: { xs: 44, md: 48 },
+          }}
+        >
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily:
+                "var(--font-geist-sans), Arial, sans-serif",
+              fontSize: { xs: 14, sm: 15, md: 17 },
+              fontWeight: 650,
+              color: "#292421",
+              lineHeight: 1.45,
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {product.name}
+          </Typography>
+        </Box>
+
+        {/* SELECTED SHADE */}
+
+        <Box
+          sx={{
+            height: 23,
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          {selectedShade && (
+            <Typography
+              sx={{
+                fontSize: 12,
+                color: "#8C6E68",
+                fontWeight: 500,
+              }}
+            >
+              {selectedShade}
+            </Typography>
+          )}
+        </Box>
+
+        {/* DESCRIPTION */}
+
+        <Box
+          sx={{
+            minHeight: { xs: 55, md: 56 },
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: { xs: 11, sm: 12, md: 13 },
+              lineHeight: 1.65,
+              color: "#635D59",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {product.description}
+          </Typography>
+        </Box>
+
+        {/* COLOR SWATCHES */}
+
+        <Box
+          sx={{
+            minHeight: 42,
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 34px)",
+            alignContent: "center",
+            justifyContent: "start",
+            columnGap: { xs: "4px", md: "6px" },
+            rowGap: "2px",
+          }}
+        >
+          {colors.map((color, index) => {
+            const isSelected = selectedShade === color;
+
+            return (
+              <Box
+                key={color}
+                component="button"
+                type="button"
+                title={color}
+                aria-label={`Select ${color}`}
+                aria-pressed={isSelected}
+                onClick={() => {
+                  setSelectedShade(color);
+                  setAdded(false);
+                }}
+                sx={{
+                  appearance: "none",
+                  width: 34,
+                  height: 34,
+                  p: 0,
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "none",
+                  borderRadius: "50%",
+                  bgcolor: "transparent",
+                  cursor: "pointer",
+                  touchAction: "manipulation",
+                  WebkitTapHighlightColor: "transparent",
+                  transition: "transform 0.18s ease",
+
+                  "&:hover": {
+                    transform: {
+                      xs: "none",
+                      md: "scale(1.08)",
+                    },
+                  },
+
+                  "&:focus-visible": {
+                    outline: "2px solid #8B6565",
+                    outlineOffset: 1,
+                  },
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    display: "block",
+                    width: { xs: 23, md: 24 },
+                    height: { xs: 23, md: 24 },
+                    flexShrink: 0,
+                    borderRadius: "50%",
+                    bgcolor: getSwatchColor(color, index),
+
+                    border: isSelected
+                      ? "2px solid #FFFFFF"
+                      : "1px solid rgba(50, 35, 30, 0.18)",
+
+                    boxShadow: isSelected
+                      ? "0 0 0 1.5px #765357, 0 2px 5px rgba(0,0,0,0.12)"
+                      : "0 1px 3px rgba(0,0,0,0.13)",
+
+                    transition: "all 0.2s ease",
+                  }}
+                />
+              </Box>
+            );
+          })}
+        </Box>
+
+        {/* ADD TO BAG */}
+
+        <Button
+          onClick={handleAddToBag}
+          fullWidth
+          disableElevation
+          sx={{
+            mt: "auto",
+            height: 43,
+            minHeight: 43,
+            px: 1.5,
+            borderRadius: 0,
+            bgcolor: added ? "#7C9986" : "#EEECE9",
+            color: added ? "#fff" : "#24211F",
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 1,
+            fontSize: { xs: 9, sm: 10, md: 11 },
+            fontWeight: 700,
+            letterSpacing: "0.09em",
+            transition: "background-color 0.25s ease",
+            "&:hover": {
+              bgcolor: added ? "#6B8876" : "#292421",
+              color: "#fff",
+            },
+          }}
+        >
+          <span>
+            {added ? "ADDED TO BAG" : "ADD TO BAG"}
+          </span>
+
+          <span>{price}</span>
+        </Button>
+      </Box>
+    </Box>
+  );
+}

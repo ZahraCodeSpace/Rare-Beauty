@@ -2,339 +2,196 @@
 "use client";
 
 import Link from "next/link";
-
 import { Box, Button, Typography } from "@mui/material";
-
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination } from "swiper/modules";
-
-import "swiper/css";
-import "swiper/css/pagination";
-
-const mainColor = "#6F0936";
-
-const slides = [
-  {
-    image: "/images/hero/hero1.jpg",
-    mobileImage: "/images/hero/hero1-mobile.jpg",
-    eyebrow: "TODAY ONLY | 11.29",
-    title: "30% off Positive Light Liquid Luminizer**",
-    description:
-      "Plus, 20% off sitewide and a FREE Puffy Makeup Bag with $75+ USD or Puffy Traveler Tote with $125+ USD.",
-    buttonText: "SHOP NOW",
-    href: "/products",
-    textColor: mainColor,
-    buttonBg: mainColor,
-    buttonColor: "#ffffff",
-  },
-  {
-    image: "/images/hero/hero2.webp",
-    mobileImage: "/images/hero/hero2-mobile.webp",
-    eyebrow: "CYBER WEEK EVENT | 11.26–12.1",
-    title: "20% off Sitewide",
-    description:
-      "Plus, a FREE gift with qualifying orders, and a special offer every day of the week. Exclusions apply.",
-    buttonText: "SHOP NOW",
-    href: "/products/bestsellers",
-    textColor: "#ffffff",
-    buttonBg: "#ffffff",
-    buttonColor: mainColor,
-    desktopButtonBg: "transparent",
-    desktopButtonColor: "#ffffff",
-    desktopButtonBorder: "1px solid #ffffff",
-  },
-];
 
 export default function Hero() {
   return (
     <Box
+      component="section"
       sx={{
+        position: "relative",
         width: "100%",
         height: {
-          xs: "135vw",
-          sm: "115vw",
-          md: "120vh",
+          xs: 650,
+          sm: 850,
+          md: 800,
         },
         minHeight: {
-          xs: 520,
-          md: 650,
+          xs: 620,
+          sm: 680,
+          md: 560,
         },
-        maxHeight: {
-          md: 1000,
-        },
-        position: "relative",
         overflow: "hidden",
-
-        "& .swiper": {
-          width: "100%",
-          height: "100%",
-        },
-
-        "& .swiper-wrapper": {
-          height: "100%",
-        },
-
-        "& .swiper-slide": {
-          width: "100%",
-          height: "100%",
-          position: "relative",
-          overflow: "hidden",
-        },
-
-        "& .swiper-pagination": {
-          bottom: {
-            xs: 7,
-            md: 22,
-          },
-        },
-
-        "& .swiper-pagination-bullet": {
-          bgcolor: {
-            xs: "#ffffff",
-            md: mainColor,
-          },
-          opacity: 0.5,
-          width: 7,
-          height: 7,
-          transition: "all 0.3s ease",
-        },
-
-        "& .swiper-pagination-bullet-active": {
-          opacity: 1,
-          width: 22,
-          borderRadius: 4,
-        },
+        bgcolor: "#B9827F",
+        color: "#fff",
       }}
     >
-      <Swiper
-        modules={[Autoplay, Pagination]}
-        slidesPerView={1}
-        loop
-        speed={1000}
-        autoplay={{
-          delay: 4500,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: false,
+      {/* Responsive hero images */}
+      <Box
+        component="picture"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          display: "block",
+          width: "100%",
+          height: "100%",
         }}
-        pagination={{
-          clickable: true,
-        }}
-        grabCursor
       >
-        {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
-            {/* Background Image */}
-            <Box
-              component="picture"
-              sx={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                display: "block",
-              }}
-            >
-              <source
-                media="(max-width: 899px)"
-                srcSet={slide.mobileImage}
-              />
+        <source
+          media="(max-width: 899px)"
+          srcSet="/images/hero/HOL26-GIFT-GUIDE-QUIZ-HERO-FB-BANNER-LAUNCH-MOBILE-9x16.jpg"
+        />
 
-              <Box
-                component="img"
-                src={slide.image}
-                alt={slide.title}
-                sx={{
-                  width: "100%",
-                  height: "100%",
-                  display: "block",
-                  objectFit: "cover",
-                  objectPosition: "center",
-                }}
-              />
-            </Box>
+        <Box
+          component="img"
+          src="/images/hero/HOL26-GIFT-GUIDE-QUIZ-HERO-FB-BANNER-LAUNCH-DESKTOP-16x9.jpg"
+          alt="Rare Beauty holiday gift sets"
+          sx={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: {
+              xs: "center bottom",
+              md: "center",
+            },
+          }}
+        />
+      </Box>
 
-            {/* Text Content */}
-            <Box
-              sx={{
-                position: "absolute",
-                inset: 0,
-                display: "flex",
-                alignItems: {
-                  xs: "flex-start",
-                  md: "center",
-                },
-                justifyContent: {
-                  xs: "center",
-                  md: "flex-start",
-                },
-                px: {
-                  xs: 2,
-                  sm: 4,
-                  md: "3.1vw",
-                  lg: "3.1vw",
-                },
-                pt: {
-                  xs: "14px",
-                  sm: "18px",
-                  md: 0,
-                },
-                textAlign: {
-                  xs: "center",
-                  md: "left",
-                },
-              }}
-            >
-              <Box
-                sx={{
-                  width: "100%",
-                  maxWidth: {
-                    xs: 350,
-                    sm: 420,
-                    md: 500,
-                  },
-                  mx: {
-                    xs: "auto",
-                    md: 0,
-                  },
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: {
-                    xs: "center",
-                    md: "flex-start",
-                  },
-                }}
-              >
-                {/* Eyebrow */}
-                <Typography
-                  sx={{
-                    color: slide.textColor,
-                    fontSize: {
-                      xs: 11,
-                      md: 12,
-                    },
-                    letterSpacing: 3,
-                    fontWeight: 500,
-                    mb: {
-                      xs: 1,
-                      md: 2,
-                    },
-                  }}
-                >
-                  {slide.eyebrow}
-                </Typography>
+      {/* Overlay */}
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          background: {
+            xs: "linear-gradient(180deg, rgba(80, 35, 40, 0.30) 0%, rgba(80, 35, 40, 0.05) 45%, rgba(80, 35, 40, 0) 100%)",
+            md: "linear-gradient(90deg, rgba(80, 35, 40, 0.18) 0%, rgba(80, 35, 40, 0.03) 48%, rgba(80, 35, 40, 0) 70%)",
+          },
+        }}
+      />
 
-                {/* Title */}
-                <Typography
-                  component="h1"
-                  sx={{
-                    color: slide.textColor,
-                    fontFamily: "var(--font-bodoni), serif",
-                    fontSize: {
-                      xs: "clamp(28px, 8.5vw, 35px)",
-                      sm: 48,
-                      md: 56,
-                    },
-                    lineHeight: {
-                      xs: 1.02,
-                      md: 1.05,
-                    },
-                    fontWeight: 400,
-                    mb: {
-                      xs: 0.8,
-                      md: 2,
-                    },
-                    textAlign: {
-                      xs: "center",
-                      md: "left",
-                    },
-                    width: "100%",
-                  }}
-                >
-                  {slide.title}
-                </Typography>
+      {/* Hero content */}
+      <Box
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          display: "flex",
+          alignItems: {
+            xs: "flex-start",
+            md: "center",
+          },
+          justifyContent: "flex-start",
+          width: "100%",
+          height: "100%",
+          boxSizing: "border-box",
+          px: {
+            xs: 2.5,
+            sm: 4,
+            md: "3.2vw",
+            lg: "3.2vw",
+          },
+          pt: {
+            xs: 5,
+            sm: 6,
+            md: 0,
+          },
+        }}
+      >
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: {
+              xs: 420,
+              md: 530,
+              lg: 600,
+            },
+            display: "flex",
+            flexDirection: "column",
+            alignItems: {
+              xs: "center",
+              md: "flex-start",
+            },
+            textAlign: {
+              xs: "center",
+              md: "left",
+            },
+          }}
+        >
+          <Typography
+            component="h1"
+            sx={{
+              fontFamily: "var(--font-bodoni), Georgia, serif",
+              fontSize: {
+                xs: "clamp(38px, 9vw, 48px)",
+                sm: "clamp(48px, 6vw, 62px)",
+                md: "clamp(54px, 4.2vw, 72px)",
+              },
+              fontWeight: 400,
+              lineHeight: {
+                xs: 1.02,
+                md: 0.98,
+              },
+              letterSpacing: "-0.035em",
+              mb: {
+                xs: 2,
+                md: 2.5,
+              },
+              textWrap: "balance",
+            }}
+          >
+            The Perfect Gift
+            <br />
+            Starts Here
+          </Typography>
 
-                {/* Description */}
-                <Typography
-                  sx={{
-                    color: slide.textColor,
-                    fontSize: {
-                      xs: 13,
-                      md: 16,
-                    },
-                    lineHeight: {
-                      xs: 1.4,
-                      md: 1.5,
-                    },
-                    mb: {
-                      xs: 1.2,
-                      md: 2.5,
-                    },
-                    maxWidth: {
-                      xs: 350,
-                      md: 440,
-                    },
-                    textAlign: {
-                      xs: "center",
-                      md: "left",
-                    },
-                  }}
-                >
-                  {slide.description}
-                </Typography>
+          <Typography
+            component="p"
+            sx={{
+              maxWidth: 470,
+              fontSize: {
+                xs: 15,
+                sm: 17,
+                md: 18,
+              },
+              fontWeight: 500,
+              lineHeight: 1.5,
+              mb: {
+                xs: 3,
+                md: 2.5,
+              },
+            }}
+          >
+            Find something they’ll love in just a few steps.
+          </Typography>
 
-                {/* Button */}
-                <Button
-                  component={Link}
-                  href={slide.href}
-                  sx={{
-                    width: {
-                      xs: 175,
-                      md: 155,
-                    },
-                    minHeight: {
-                      xs: 36,
-                      md: 38,
-                    },
-                    bgcolor: {
-                      xs: slide.buttonBg,
-                      md: slide.desktopButtonBg || slide.buttonBg,
-                    },
-                    color: {
-                      xs: slide.buttonColor,
-                      md: slide.desktopButtonColor || slide.buttonColor,
-                    },
-                    border: {
-                      xs: "none",
-                      md: slide.desktopButtonBorder || "none",
-                    },
-                    borderRadius: 0,
-                    px: 2,
-                    py: 0.5,
-                    fontSize: {
-                      xs: 10,
-                      md: 11,
-                    },
-                    letterSpacing: 3,
-                    fontWeight: 500,
-                    boxShadow: "none",
-
-                    "&:hover": {
-                      bgcolor: {
-                        xs: slide.buttonBg,
-                        md: slide.desktopButtonBg || slide.buttonBg,
-                      },
-                      opacity: 0.85,
-                      boxShadow: "none",
-                    },
-                  }}
-                >
-                  {slide.buttonText}
-                </Button>
-              </Box>
-            </Box>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+          <Button
+            component={Link}
+            href="/shop"
+            variant="outlined"
+            sx={{
+              minWidth: {
+                xs: 210,
+                md: 220,
+              },
+              minHeight: 44,
+              px: 3,
+              borderRadius: 0,
+              borderColor: "#fff",
+              color: "#fff",
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: "0.28em",
+              "&:hover": {
+                borderColor: "#fff",
+                bgcolor: "rgba(255,255,255,0.12)",
+              },
+            }}
+          >
+            NEW SHOP
+          </Button>
+        </Box>
+      </Box>
     </Box>
   );
 }
