@@ -1,6 +1,4 @@
-
-import { Geist, Geist_Mono } from "next/font/google";
-import { Bodoni_Moda } from "next/font/google";
+import { Geist, Geist_Mono, Bodoni_Moda } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Header from "./components/Header/Header";
 import "./globals.css";
@@ -30,7 +28,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-     className={`${geistSans.variable} ${geistMono.variable} ${bodoni.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bodoni.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AppRouterCacheProvider>

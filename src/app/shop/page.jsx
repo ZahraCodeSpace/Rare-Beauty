@@ -1,28 +1,39 @@
-
 import { Box, Container, Typography } from "@mui/material";
 import ProductCard from "../components/ProductCard/ProductCard";
 
-const API_URL =
-  "https://6b14132bfcefbeb981f43a38.mockapi.io/products";
+const API_URLS = [
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products",
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products-extra",
+];
 
 export default async function ShopPage() {
   let products = [];
   let error = false;
 
   try {
-    const response = await fetch(API_URL, {
-      cache: "no-store",
-    });
+    const responses = await Promise.all(
+      API_URLS.map((url) =>
+        fetch(url, {
+          cache: "no-store",
+        })
+      )
+    );
 
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`);
+    if (responses.some((response) => !response.ok)) {
+      throw new Error("One or more product APIs failed to load");
     }
 
-    products = await response.json();
+    const productLists = await Promise.all(
+      responses.map((response) => response.json())
+    );
 
-    if (!Array.isArray(products)) {
+    if (productLists.some((list) => !Array.isArray(list))) {
       throw new Error("Products response is not an array");
     }
+
+    products = productLists
+      .flat()
+      .sort((a, b) => Number(a.id) - Number(b.id));
   } catch (err) {
     console.error("Products Fetch Error:", err);
     error = true;
@@ -39,7 +50,6 @@ export default async function ShopPage() {
       }}
     >
       <Container maxWidth="xl">
-
         {/* Shop Heading */}
         <Box
           sx={{
@@ -121,7 +131,6 @@ export default async function ShopPage() {
             </Box>
           )}
         </Box>
-
       </Container>
     </Box>
   );

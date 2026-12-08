@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -14,7 +13,7 @@ export default function Hero() {
         height: {
           xs: 650,
           sm: 850,
-          md: 800,
+          md: 750,
         },
         minHeight: {
           xs: 620,
@@ -26,7 +25,7 @@ export default function Hero() {
         color: "#fff",
       }}
     >
-      {/* Responsive hero images */}
+      {/* Responsive hero image */}
       <Box
         component="picture"
         sx={{
@@ -37,15 +36,10 @@ export default function Hero() {
           height: "100%",
         }}
       >
-        <source
-          media="(max-width: 899px)"
-          srcSet="/images/hero/HOL26-GIFT-GUIDE-QUIZ-HERO-FB-BANNER-LAUNCH-MOBILE-9x16.jpg"
-        />
-
         <Box
           component="img"
-          src="/images/hero/HOL26-GIFT-GUIDE-QUIZ-HERO-FB-BANNER-LAUNCH-DESKTOP-16x9.jpg"
-          alt="Rare Beauty holiday gift sets"
+          src="https://res.cloudinary.com/p9tvsild/image/upload/v1796745433/Dew-Kissed_Luxury_Skincare_Still_Life.png"
+          alt="Luxury skincare and beauty products"
           sx={{
             display: "block",
             width: "100%",

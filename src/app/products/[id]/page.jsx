@@ -1,9 +1,10 @@
-
 import { notFound } from "next/navigation";
 import ProductDetails from "./ProductDetails";
 
-const API_URL =
-  "https://6b14132bfcefbeb981f43a38.mockapi.io/products";
+const API_URLS = [
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products",
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products-extra",
+];
 
 export const dynamic = "force-dynamic";
 
@@ -13,15 +14,27 @@ export default async function ProductPage({ params }) {
   let products = [];
 
   try {
-    const response = await fetch(API_URL, {
-      cache: "no-store",
-    });
+    const responses = await Promise.all(
+      API_URLS.map((url) =>
+        fetch(url, {
+          cache: "no-store",
+        })
+      )
+    );
 
-    if (!response.ok) {
+    if (responses.some((response) => !response.ok)) {
       throw new Error("Failed to fetch products");
     }
 
-    products = await response.json();
+    const productLists = await Promise.all(
+      responses.map((response) => response.json())
+    );
+
+    if (productLists.some((list) => !Array.isArray(list))) {
+      throw new Error("Products response is not an array");
+    }
+
+    products = productLists.flat();
   } catch (error) {
     console.error("Product API error:", error);
 
