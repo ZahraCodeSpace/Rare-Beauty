@@ -8,8 +8,12 @@ const API_URLS = [
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductPage({ params }) {
+export default async function ProductPage({ params, searchParams }) {
   const { id } = await params;
+  const query = searchParams ? await searchParams : {};
+
+  const initialShade =
+    typeof query.shade === "string" ? query.shade : "";
 
   let products = [];
 
@@ -61,8 +65,9 @@ export default async function ProductPage({ params }) {
 
   return (
     <ProductDetails
-      key={String(product.id)}
+      key={`${product.id}-${initialShade}`}
       product={product}
+      initialShade={initialShade}
     />
   );
 }

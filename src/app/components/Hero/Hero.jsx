@@ -58,6 +58,7 @@ export default function Hero() {
         sx={{
           position: "absolute",
           inset: 0,
+          pointerEvents: "none",
           background: {
             xs: "linear-gradient(180deg, rgba(80, 35, 40, 0.30) 0%, rgba(80, 35, 40, 0.05) 45%, rgba(80, 35, 40, 0) 100%)",
             md: "linear-gradient(90deg, rgba(80, 35, 40, 0.18) 0%, rgba(80, 35, 40, 0.03) 48%, rgba(80, 35, 40, 0) 70%)",

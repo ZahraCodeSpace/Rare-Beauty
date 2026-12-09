@@ -12,12 +12,7 @@ import {
 
 import { useCartStore } from "../../store/useCartStore";
 
-// ==========================================
-// PRODUCT COLOR PALETTE
-// ==========================================
-
 const swatchColors = {
-  // Lip Butter Balm
   "mocha bonbon": "#B78362",
   "vanilla beige": "#D8C2A3",
   "pink sugar": "#E8AFC4",
@@ -33,10 +28,8 @@ const swatchColors = {
   poppy: "#D64A43",
   "sweet mint": "#9DBF9F",
 
-  // Body Butter Balm
   "pistachio milk": "#A8B987",
 
-  // Bronzer Butter Balm
   sand: "#D6AE7F",
   clay: "#B97854",
   dune: "#C9974D",
@@ -44,7 +37,6 @@ const swatchColors = {
   haze: "#744A3D",
   sienna: "#75463B",
 
-  // Blush Butter Balm
   "soft strawberry": "#D36D7E",
   "pink sunset": "#E78A72",
   "sweet rosé": "#D987A1",
@@ -53,7 +45,6 @@ const swatchColors = {
   "berry spritz": "#963A59",
   "pink guava blush": "#D85F7E",
 
-  // SoftLine Lip Liner
   sugar: "#C17F8B",
   toffee: "#956044",
   rosé: "#B96679",
@@ -63,7 +54,6 @@ const swatchColors = {
   espresso: "#49332D",
   brownie: "#704333",
 
-  // Flushed Lip Stain
   almond: "#AF7758",
   slipper: "#D4778D",
   rosette: "#A84D6D",
@@ -71,13 +61,11 @@ const swatchColors = {
   plum: "#703B59",
   mocha: "#79503F",
 
-  // Sheer Skin Tint
   "shade 1": "#F0CDB0",
   "shade 2.5": "#E3B18D",
   "shade 5": "#C48660",
   "shade 10": "#805038",
 
-  // Dream Lip Oil
   "pink cloud": "#DF9EB6",
   "rose bud": "#BD6987",
   "bare sand": "#C4A184",
@@ -87,17 +75,49 @@ const swatchColors = {
   "midnight berry": "#66354C",
   "rosewood nights": "#804A4B",
 
-  // Illuminating Drops
   bronzing: "#AD7044",
   illuminating: "#DDB875",
 };
 
-// ==========================================
-// GET COLOR FOR EACH SHADE
-// ==========================================
+function parseArray(value) {
+  if (Array.isArray(value)) return value;
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  return [];
+}
+
+function parseObject(value) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value;
+  }
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+
+      return parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
 
 function getSwatchColor(name, index) {
-  const normalizedName = name.trim().toLowerCase();
+  const normalizedName = String(name).trim().toLowerCase();
 
   const fallbackColors = [
     "#C96F82",
@@ -112,41 +132,98 @@ function getSwatchColor(name, index) {
   );
 }
 
-// ==========================================
-// PRODUCT CARD
-// ==========================================
+function getProductColors(product) {
+  if (Array.isArray(product.colors)) {
+    return product.colors;
+  }
+
+  if (typeof product.colors === "string") {
+    return product.colors
+      .split(",")
+      .map((color) => color.trim())
+      .filter(Boolean);
+  }
+
+  const variants = parseArray(product.variants);
+
+  return variants
+    .map((variant) =>
+      typeof variant === "string"
+        ? variant
+        : variant?.name || ""
+    )
+    .filter(Boolean);
+}
+
+function getShadeImage(product, selectedShade) {
+  if (!selectedShade) {
+    return product.avatar || product.cardImage || "";
+  }
+
+  const variants = parseArray(product.variants);
+
+  const selectedVariant = variants.find((variant) => {
+    const variantName =
+      typeof variant === "string"
+        ? variant
+        : variant?.name || variant?.title || "";
+
+    return (
+      variantName.trim().toLowerCase() ===
+      selectedShade.trim().toLowerCase()
+    );
+  });
+
+  const variantImages = parseObject(product.variantImages);
+
+  const imageFromVariant =
+    selectedVariant && typeof selectedVariant === "object"
+      ? selectedVariant.image ||
+        selectedVariant.mainImage ||
+        selectedVariant.imageUrl
+      : "";
+
+  const imageFromVariantImages =
+    variantImages[selectedShade] ||
+    Object.entries(variantImages).find(
+      ([name]) =>
+        name.trim().toLowerCase() ===
+        selectedShade.trim().toLowerCase()
+    )?.[1];
+
+  return (
+    imageFromVariant ||
+    imageFromVariantImages ||
+    product.avatar ||
+    product.cardImage ||
+    ""
+  );
+}
 
 export default function ProductCard({ product }) {
-  // Read colors from API
-  const colors = product.colors
-    ? product.colors
-        .split(",")
-        .map((color) => color.trim())
-        .filter(Boolean)
-    : [];
+  const colors = getProductColors(product);
 
-  // Selected color
   const [selectedShade, setSelectedShade] = useState(
     product.shade || colors[0] || ""
   );
 
   const [added, setAdded] = useState(false);
 
-  // Zustand cart
   const addItem = useCartStore((state) => state.addItem);
 
-  // The shop card always uses the product's main avatar.
-  // Selecting a shade does not change the card image.
-  const currentImage = product.avatar;
+  // The card image now changes with the selected shade.
+  const currentImage = getShadeImage(product, selectedShade);
 
-  // Format price
+  const productUrl = selectedShade
+    ? `/products/${product.id}?shade=${encodeURIComponent(selectedShade)}`
+    : `/products/${product.id}`;
+
   const price = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(Number(product.price) || 0);
 
-  // Add selected product to bag
   const handleAddToBag = () => {
     addItem(product, selectedShade);
     setAdded(true);
@@ -166,7 +243,7 @@ export default function ProductCard({ product }) {
       {/* PRODUCT IMAGE */}
 
       <Link
-        href={`/products/${product.id}`}
+        href={productUrl}
         style={{
           display: "block",
           textDecoration: "none",
@@ -181,8 +258,6 @@ export default function ProductCard({ product }) {
             bgcolor: "#F2F0ED",
           }}
         >
-          {/* PRODUCT BADGE */}
-
           {product.badge && (
             <Chip
               label={product.badge}
@@ -206,8 +281,6 @@ export default function ProductCard({ product }) {
             />
           )}
 
-          {/* PRODUCT IMAGE */}
-
           <Box
             component="img"
             src={currentImage}
@@ -218,8 +291,7 @@ export default function ProductCard({ product }) {
               height: "100%",
               display: "block",
               objectFit: "contain",
-              transition:
-                "transform 0.45s ease, opacity 0.2s ease",
+              transition: "transform 0.45s ease, opacity 0.2s ease",
               "&:hover": {
                 transform: "scale(1.05)",
               },
@@ -241,16 +313,11 @@ export default function ProductCard({ product }) {
       >
         {/* PRODUCT NAME */}
 
-        <Box
-          sx={{
-            minHeight: { xs: 44, md: 48 },
-          }}
-        >
+        <Box sx={{ minHeight: { xs: 44, md: 48 } }}>
           <Typography
             component="h2"
             sx={{
-              fontFamily:
-                "var(--font-geist-sans), Arial, sans-serif",
+              fontFamily: "var(--font-geist-sans), Arial, sans-serif",
               fontSize: { xs: 14, sm: 15, md: 17 },
               fontWeight: 650,
               color: "#292421",
@@ -289,11 +356,7 @@ export default function ProductCard({ product }) {
 
         {/* DESCRIPTION */}
 
-        <Box
-          sx={{
-            minHeight: { xs: 55, md: 56 },
-          }}
-        >
+        <Box sx={{ minHeight: { xs: 55, md: 56 } }}>
           <Typography
             sx={{
               fontSize: { xs: 11, sm: 12, md: 13 },
@@ -323,7 +386,8 @@ export default function ProductCard({ product }) {
           }}
         >
           {colors.map((color, index) => {
-            const isSelected = selectedShade === color;
+            const isSelected =
+              selectedShade.toLowerCase() === color.toLowerCase();
 
             return (
               <Box
@@ -353,14 +417,12 @@ export default function ProductCard({ product }) {
                   touchAction: "manipulation",
                   WebkitTapHighlightColor: "transparent",
                   transition: "transform 0.18s ease",
-
                   "&:hover": {
                     transform: {
                       xs: "none",
                       md: "scale(1.08)",
                     },
                   },
-
                   "&:focus-visible": {
                     outline: "2px solid #8B6565",
                     outlineOffset: 1,
@@ -376,15 +438,12 @@ export default function ProductCard({ product }) {
                     flexShrink: 0,
                     borderRadius: "50%",
                     bgcolor: getSwatchColor(color, index),
-
                     border: isSelected
                       ? "2px solid #FFFFFF"
                       : "1px solid rgba(50, 35, 30, 0.18)",
-
                     boxShadow: isSelected
                       ? "0 0 0 1.5px #765357, 0 2px 5px rgba(0,0,0,0.12)"
                       : "0 1px 3px rgba(0,0,0,0.13)",
-
                     transition: "all 0.2s ease",
                   }}
                 />
@@ -420,10 +479,7 @@ export default function ProductCard({ product }) {
             },
           }}
         >
-          <span>
-            {added ? "ADDED TO BAG" : "ADD TO BAG"}
-          </span>
-
+          <span>{added ? "ADDED TO BAG" : "ADD TO BAG"}</span>
           <span>{price}</span>
         </Button>
       </Box>

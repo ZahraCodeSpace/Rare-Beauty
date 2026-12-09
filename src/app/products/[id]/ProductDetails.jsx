@@ -32,6 +32,10 @@ const COLORS = {
 
 const MAX_VISIBLE_THUMBNAILS = 5;
 
+// ==========================================
+// PARSE API DATA
+// ==========================================
+
 function parseArray(value) {
   if (Array.isArray(value)) return value;
 
@@ -69,14 +73,23 @@ function parseObject(value) {
   return {};
 }
 
+// ==========================================
+// GET PRODUCT VIDEOS
+// ==========================================
+
 function getVideos(product) {
   return parseArray(product?.videos)
     .map((video) => {
       if (typeof video === "string") return video;
+
       return video?.src || video?.url || "";
     })
     .filter(Boolean);
 }
+
+// ==========================================
+// GET PRODUCT VARIANTS
+// ==========================================
 
 function getVariants(product) {
   const savedVariants = parseArray(product.variants);
@@ -123,18 +136,43 @@ function getVariants(product) {
   }));
 }
 
+// ==========================================
+// GET SWATCH COLOR
+// ==========================================
+
 function getSwatchColor(name = "") {
   const value = name.toLowerCase();
 
-  if (/pink|rose|strawberry|guava|blush/.test(value)) return "#D895A4";
-  if (/plum|berry/.test(value)) return "#75445B";
-  if (/mocha|brown|latte|toffee|almond/.test(value)) return "#96705A";
-  if (/vanilla|cream|sugar/.test(value)) return "#E9D7B5";
-  if (/pistachio/.test(value)) return "#A5B395";
-  if (/sand|clay|dune|desert/.test(value)) return "#B99A7B";
+  if (/pink|rose|strawberry|guava|blush/.test(value)) {
+    return "#D895A4";
+  }
+
+  if (/plum|berry/.test(value)) {
+    return "#75445B";
+  }
+
+  if (/mocha|brown|latte|toffee|almond/.test(value)) {
+    return "#96705A";
+  }
+
+  if (/vanilla|cream|sugar/.test(value)) {
+    return "#E9D7B5";
+  }
+
+  if (/pistachio/.test(value)) {
+    return "#A5B395";
+  }
+
+  if (/sand|clay|dune|desert/.test(value)) {
+    return "#B99A7B";
+  }
 
   return "#BBA99A";
 }
+
+// ==========================================
+// GET PRODUCT MEDIA
+// ==========================================
 
 function getMediaItems(product, variants, selectedVariantName) {
   const productGallery = parseArray(product.gallery);
@@ -152,14 +190,20 @@ function getMediaItems(product, variants, selectedVariantName) {
       (src) => typeof src === "string" && src.trim()
     );
 
+    const variantImages = [
+      selectedVariant.mainImage,
+      selectedVariant.image,
+      ...variantGallery,
+    ].filter(
+      (src) => typeof src === "string" && src.trim()
+    );
+
     imageUrls =
-      variantGallery.length > 0
-        ? variantGallery
-        : [
-            selectedVariant.mainImage,
-            selectedVariant.image,
-            ...productGallery,
-          ];
+      variantImages.length > 0
+        ? variantImages
+        : productGallery.length > 0
+          ? productGallery
+          : [product.avatar];
   } else {
     imageUrls =
       productGallery.length > 0
@@ -167,22 +211,36 @@ function getMediaItems(product, variants, selectedVariantName) {
         : [product.avatar];
   }
 
+  const uniqueImages = [...new Set(imageUrls)].filter(
+    (src) => typeof src === "string" && src.trim()
+  );
+
+  // حذف عکس دوم فقط برای محصولاتی که رنگ‌بندی دارند
+  const finalImages = selectedVariant
+    ? uniqueImages.filter((_, index) => index !== 1)
+    : uniqueImages;
+
   const videos = [
     ...getVideos(selectedVariant || {}),
     ...getVideos(product),
   ];
 
-  const uniqueImages = [...new Set(imageUrls)].filter(
-    (src) => typeof src === "string" && src.trim()
-  );
-
   const uniqueVideos = [...new Set(videos)];
 
   return [
-    ...uniqueImages.map((src) => ({ type: "image", src })),
-    ...uniqueVideos.map((src) => ({ type: "video", src })),
+    ...finalImages.map((src) => ({
+      type: "image",
+      src,
+    })),
+    ...uniqueVideos.map((src) => ({
+      type: "video",
+      src,
+    })),
   ];
 }
+// ==========================================
+// GET INCLUDED ITEMS
+// ==========================================
 
 function getIncludedItems(value) {
   return parseArray(value)
@@ -198,11 +256,18 @@ function getIncludedItems(value) {
     .filter(Boolean);
 }
 
+// ==========================================
+// GET HOW TO USE STEPS
+// ==========================================
+
 function getHowToUseSteps(value) {
   return parseArray(value)
     .map((step) => {
       if (typeof step === "string") {
-        return { title: "", description: step };
+        return {
+          title: "",
+          description: step,
+        };
       }
 
       return {
@@ -216,6 +281,10 @@ function getHowToUseSteps(value) {
     })
     .filter((step) => step.title || step.description);
 }
+
+// ==========================================
+// GET KEY INGREDIENTS
+// ==========================================
 
 function getKeyIngredients(value) {
   return parseArray(value)
@@ -243,25 +312,47 @@ function getKeyIngredients(value) {
     .filter((item) => item.title || item.description);
 }
 
-export default function ProductDetails({ product }) {
+// ==========================================
+// PRODUCT DETAILS
+// ==========================================
+
+export default function ProductDetails({
+  product,
+  initialShade = "",
+}) {
   const videoRef = useRef(null);
   const howToUseVideoRef = useRef(null);
   const galleryRef = useRef(null);
 
-  const variants = useMemo(() => getVariants(product), [product]);
+  // ==========================================
+  // VARIANTS
+  // ==========================================
+
+  const variants = useMemo(
+    () => getVariants(product),
+    [product]
+  );
 
   const [selectedVariant, setSelectedVariant] = useState(() => {
-    const initialShade = String(product.shade || "").trim().toLowerCase();
+    const requestedShade = String(
+      initialShade || product.shade || ""
+    )
+      .trim()
+      .toLowerCase();
 
     return (
       variants.find(
         (variant) =>
-          variant.name.trim().toLowerCase() === initialShade
+          variant.name.trim().toLowerCase() === requestedShade
       )?.name ||
       variants[0]?.name ||
       ""
     );
   });
+
+  // ==========================================
+  // PRODUCT MEDIA
+  // ==========================================
 
   const mediaItems = useMemo(
     () => getMediaItems(product, variants, selectedVariant),
@@ -269,16 +360,33 @@ export default function ProductDetails({ product }) {
   );
 
   const [selectedMedia, setSelectedMedia] = useState(null);
+
   const [thumbnailStart, setThumbnailStart] = useState(0);
+
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
 
-  const [isHowToUseVideoPlaying, setIsHowToUseVideoPlaying] = useState(true);
-  const [isHowToUseVideoMuted, setIsHowToUseVideoMuted] = useState(true);
+  // ==========================================
+  // HOW TO USE VIDEO
+  // ==========================================
+
+  const [isHowToUseVideoPlaying, setIsHowToUseVideoPlaying] =
+    useState(true);
+
+  const [isHowToUseVideoMuted, setIsHowToUseVideoMuted] =
+    useState(true);
+
+  // ==========================================
+  // OTHER STATES
+  // ==========================================
 
   const [quantity, setQuantity] = useState(1);
   const [bagMessage, setBagMessage] = useState("");
   const [expandedIngredient, setExpandedIngredient] = useState(null);
+
+  // ==========================================
+  // ACTIVE MEDIA
+  // ==========================================
 
   const activeMedia =
     selectedMedia &&
@@ -292,8 +400,19 @@ export default function ProductDetails({ product }) {
 
   const isActiveVideo = activeMedia?.type === "video";
 
+  // ==========================================
+  // PRODUCT PRICE
+  // ==========================================
+
   const price = Number(product.price);
-  const priceText = Number.isFinite(price) ? `$${price.toFixed(2)}` : "";
+
+  const priceText = Number.isFinite(price)
+    ? `$${price.toFixed(2)}`
+    : "";
+
+  // ==========================================
+  // PRODUCT RATING
+  // ==========================================
 
   const hasRating =
     product.rating !== undefined &&
@@ -303,7 +422,9 @@ export default function ProductDetails({ product }) {
     Number(product.rating) >= 0 &&
     Number(product.rating) <= 5;
 
-  const ratingValue = hasRating ? Number(product.rating) : null;
+  const ratingValue = hasRating
+    ? Number(product.rating)
+    : null;
 
   const reviewCount =
     product.reviewCount !== undefined &&
@@ -312,22 +433,41 @@ export default function ProductDetails({ product }) {
       ? product.reviewCount
       : null;
 
+  // ==========================================
+  // PRODUCT INFORMATION
+  // ==========================================
+
   const benefits = parseArray(product.benefits);
+
   const included = getIncludedItems(product.includedItems);
 
-  const description = product.longDescription || product.description || "";
+  const description =
+    product.longDescription || product.description || "";
+
   const points = product.points ?? product.loyaltyPoints;
+
   const valuePrice = product.valuePrice;
+
   const badge = product.badge;
 
+  // ==========================================
+  // HOW TO USE DATA
+  // ==========================================
+
   const howToUseHeading = product.howToUseHeading || "";
+
   const howToUseImage = product.howToUseImage || "";
+
   const howToUseVideo = product.howToUseVideo || "";
 
   const howToUseSteps = useMemo(
     () => getHowToUseSteps(product.howToUse),
     [product.howToUse]
   );
+
+  // ==========================================
+  // KEY INGREDIENTS DATA
+  // ==========================================
 
   const keyIngredientsImage = product.keyIngredientsImage || "";
 
@@ -336,9 +476,17 @@ export default function ProductDetails({ product }) {
     [product.keyIngredients]
   );
 
+  // ==========================================
+  // RESET INGREDIENT ACCORDION
+  // ==========================================
+
   useEffect(() => {
     setExpandedIngredient(null);
   }, [product.id]);
+
+  // ==========================================
+  // PRODUCT VIDEO PLAYBACK
+  // ==========================================
 
   useEffect(() => {
     const video = videoRef.current;
@@ -348,22 +496,29 @@ export default function ProductDetails({ product }) {
     video.muted = isVideoMuted;
     video.loop = true;
 
-    video.play()
+    video
+      .play()
       .then(() => setIsVideoPlaying(true))
       .catch(() => setIsVideoPlaying(false));
   }, [activeMedia?.src, isActiveVideo, isVideoMuted]);
+
+  // ==========================================
+  // PAUSE VIDEO WHEN GALLERY IS NOT VISIBLE
+  // ==========================================
 
   useEffect(() => {
     const video = videoRef.current;
     const gallery = galleryRef.current;
 
     if (!isActiveVideo || !video || !gallery) return;
+
     if (typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          video.play()
+          video
+            .play()
             .then(() => setIsVideoPlaying(true))
             .catch(() => setIsVideoPlaying(false));
         } else {
@@ -371,7 +526,9 @@ export default function ProductDetails({ product }) {
           setIsVideoPlaying(false);
         }
       },
-      { threshold: 0.25 }
+      {
+        threshold: 0.25,
+      }
     );
 
     observer.observe(gallery);
@@ -379,17 +536,27 @@ export default function ProductDetails({ product }) {
     return () => observer.disconnect();
   }, [activeMedia?.src, isActiveVideo]);
 
+  // ==========================================
+  // HOW TO USE VIDEO PLAYBACK
+  // ==========================================
+
   useEffect(() => {
     const video = howToUseVideoRef.current;
+
     if (!video || !howToUseVideo) return;
 
     video.muted = isHowToUseVideoMuted;
     video.loop = true;
 
-    video.play()
+    video
+      .play()
       .then(() => setIsHowToUseVideoPlaying(true))
       .catch(() => setIsHowToUseVideoPlaying(false));
   }, [howToUseVideo, isHowToUseVideoMuted]);
+
+  // ==========================================
+  // THUMBNAIL NAVIGATION
+  // ==========================================
 
   const hasThumbnailNavigation =
     mediaItems.length > MAX_VISIBLE_THUMBNAILS;
@@ -400,11 +567,14 @@ export default function ProductDetails({ product }) {
   );
 
   const canMoveUp = thumbnailStart > 0;
+
   const canMoveDown =
     thumbnailStart + MAX_VISIBLE_THUMBNAILS < mediaItems.length;
 
   const moveThumbnailsUp = () => {
-    setThumbnailStart((previous) => Math.max(0, previous - 1));
+    setThumbnailStart((previous) =>
+      Math.max(0, previous - 1)
+    );
   };
 
   const moveThumbnailsDown = () => {
@@ -416,19 +586,29 @@ export default function ProductDetails({ product }) {
     );
   };
 
+  // ==========================================
+  // SELECT MEDIA
+  // ==========================================
+
   const handleMediaClick = (item) => {
     setSelectedMedia(item);
     setBagMessage("");
 
     const index = mediaItems.findIndex(
-      (media) => media.type === item.type && media.src === item.src
+      (media) =>
+        media.type === item.type &&
+        media.src === item.src
     );
 
     if (index >= 0) {
       if (index < thumbnailStart) {
         setThumbnailStart(index);
-      } else if (index >= thumbnailStart + MAX_VISIBLE_THUMBNAILS) {
-        setThumbnailStart(index - MAX_VISIBLE_THUMBNAILS + 1);
+      } else if (
+        index >= thumbnailStart + MAX_VISIBLE_THUMBNAILS
+      ) {
+        setThumbnailStart(
+          index - MAX_VISIBLE_THUMBNAILS + 1
+        );
       }
     }
 
@@ -438,15 +618,25 @@ export default function ProductDetails({ product }) {
     }
   };
 
+  // ==========================================
+  // SELECT VARIANT
+  // ==========================================
+
   const handleVariantClick = (variant) => {
     setSelectedVariant(variant.name);
     setSelectedMedia(null);
     setThumbnailStart(0);
+    setIsVideoPlaying(true);
     setBagMessage("");
   };
 
+  // ==========================================
+  // PRODUCT VIDEO CONTROLS
+  // ==========================================
+
   const toggleVideoPlayback = async () => {
     const video = videoRef.current;
+
     if (!video) return;
 
     if (video.paused) {
@@ -464,15 +654,23 @@ export default function ProductDetails({ product }) {
 
   const toggleVideoSound = () => {
     const video = videoRef.current;
+
     if (!video) return;
 
     const nextMuted = !video.muted;
+
     video.muted = nextMuted;
+
     setIsVideoMuted(nextMuted);
   };
 
+  // ==========================================
+  // HOW TO USE VIDEO CONTROLS
+  // ==========================================
+
   const toggleHowToUseVideoPlayback = async () => {
     const video = howToUseVideoRef.current;
+
     if (!video) return;
 
     if (video.paused) {
@@ -490,12 +688,19 @@ export default function ProductDetails({ product }) {
 
   const toggleHowToUseVideoSound = () => {
     const video = howToUseVideoRef.current;
+
     if (!video) return;
 
     const nextMuted = !video.muted;
+
     video.muted = nextMuted;
+
     setIsHowToUseVideoMuted(nextMuted);
   };
+
+  // ==========================================
+  // RENDER THUMBNAIL
+  // ==========================================
 
   const renderThumbnail = (item, index) => {
     const active =
@@ -522,7 +727,9 @@ export default function ProductDetails({ product }) {
           minWidth: 0,
           p: 0,
           position: "relative",
-          border: active ? "1px solid #292929" : "1px solid transparent",
+          border: active
+            ? "1px solid #292929"
+            : "1px solid transparent",
           borderRadius: 0,
           bgcolor: "transparent",
           overflow: "hidden",
@@ -583,6 +790,10 @@ export default function ProductDetails({ product }) {
     );
   };
 
+  // ==========================================
+  // RENDER PRODUCT DETAILS
+  // ==========================================
+
   return (
     <div style={{ width: "100%" }}>
       <Box
@@ -594,12 +805,21 @@ export default function ProductDetails({ product }) {
           color: COLORS.text,
           fontFamily: FONT,
           boxSizing: "border-box",
-          "&, & *": { boxSizing: "border-box" },
-          "& .MuiTypography-root": { fontFamily: FONT },
-          "& .MuiButton-root": { fontFamily: FONT },
+          "&, & *": {
+            boxSizing: "border-box",
+          },
+          "& .MuiTypography-root": {
+            fontFamily: FONT,
+          },
+          "& .MuiButton-root": {
+            fontFamily: FONT,
+          },
         }}
       >
-        {/* PRODUCT INFORMATION */}
+        {/* ========================================
+            PRODUCT INFORMATION
+        ======================================== */}
+
         <Box
           sx={{
             display: "grid",
@@ -613,6 +833,7 @@ export default function ProductDetails({ product }) {
           }}
         >
           {/* LEFT: GALLERY */}
+
           <Box
             ref={galleryRef}
             sx={{
@@ -622,10 +843,15 @@ export default function ProductDetails({ product }) {
                 xs: "minmax(0, 1fr)",
                 md: "minmax(0, 1fr) 100px",
               },
-              gap: { xs: 0, md: 1.5 },
+              gap: {
+                xs: 0,
+                md: 1.5,
+              },
               alignItems: "stretch",
             }}
           >
+            {/* MAIN IMAGE OR VIDEO */}
+
             <Box
               sx={{
                 position: "relative",
@@ -666,8 +892,14 @@ export default function ProductDetails({ product }) {
                     }}
                   />
 
+                  {/* PLAY / PAUSE */}
+
                   <IconButton
-                    aria-label={isVideoPlaying ? "Pause video" : "Play video"}
+                    aria-label={
+                      isVideoPlaying
+                        ? "Pause video"
+                        : "Play video"
+                    }
                     onClick={toggleVideoPlayback}
                     sx={{
                       position: "absolute",
@@ -679,7 +911,9 @@ export default function ProductDetails({ product }) {
                       bgcolor: "rgba(255,255,255,0.94)",
                       border: "1px solid rgba(0,0,0,0.08)",
                       boxShadow: "0 2px 10px rgba(0,0,0,0.16)",
-                      "&:hover": { bgcolor: "#fff" },
+                      "&:hover": {
+                        bgcolor: "#fff",
+                      },
                     }}
                   >
                     {isVideoPlaying ? (
@@ -689,8 +923,14 @@ export default function ProductDetails({ product }) {
                     )}
                   </IconButton>
 
+                  {/* MUTE / UNMUTE */}
+
                   <IconButton
-                    aria-label={isVideoMuted ? "Unmute video" : "Mute video"}
+                    aria-label={
+                      isVideoMuted
+                        ? "Unmute video"
+                        : "Mute video"
+                    }
                     onClick={toggleVideoSound}
                     sx={{
                       position: "absolute",
@@ -702,7 +942,9 @@ export default function ProductDetails({ product }) {
                       bgcolor: "rgba(255,255,255,0.94)",
                       border: "1px solid rgba(0,0,0,0.08)",
                       boxShadow: "0 2px 10px rgba(0,0,0,0.16)",
-                      "&:hover": { bgcolor: "#fff" },
+                      "&:hover": {
+                        bgcolor: "#fff",
+                      },
                     }}
                   >
                     {isVideoMuted ? (
@@ -731,9 +973,13 @@ export default function ProductDetails({ product }) {
             </Box>
 
             {/* DESKTOP THUMBNAILS */}
+
             <Box
               sx={{
-                display: { xs: "none", md: "flex" },
+                display: {
+                  xs: "none",
+                  md: "flex",
+                },
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -787,12 +1033,17 @@ export default function ProductDetails({ product }) {
                   overflow: "hidden",
                 }}
               >
-                {(hasThumbnailNavigation ? visibleThumbnails : mediaItems).map(
-                  (item, index) =>
-                    renderThumbnail(
-                      item,
-                      hasThumbnailNavigation ? thumbnailStart + index : index
-                    )
+                {(
+                  hasThumbnailNavigation
+                    ? visibleThumbnails
+                    : mediaItems
+                ).map((item, index) =>
+                  renderThumbnail(
+                    item,
+                    hasThumbnailNavigation
+                      ? thumbnailStart + index
+                      : index
+                  )
                 )}
               </Box>
 
@@ -831,9 +1082,13 @@ export default function ProductDetails({ product }) {
             </Box>
 
             {/* MOBILE THUMBNAILS */}
+
             <Box
               sx={{
-                display: { xs: "flex", md: "none" },
+                display: {
+                  xs: "flex",
+                  md: "none",
+                },
                 flexDirection: "row",
                 gap: 1.2,
                 width: "100%",
@@ -842,14 +1097,20 @@ export default function ProductDetails({ product }) {
                 overflowX: "auto",
                 overflowY: "hidden",
                 py: 1.5,
-                "&::-webkit-scrollbar": { display: "none" },
+                "&::-webkit-scrollbar": {
+                  display: "none",
+                },
                 scrollbarWidth: "none",
               }}
             >
               {mediaItems.map((item, index) => (
                 <Box
                   key={`${item.type}-${item.src}`}
-                  sx={{ flex: "0 0 90px", width: 90, minWidth: 90 }}
+                  sx={{
+                    flex: "0 0 90px",
+                    width: 90,
+                    minWidth: 90,
+                  }}
                 >
                   {renderThumbnail(item, index)}
                 </Box>
@@ -858,6 +1119,7 @@ export default function ProductDetails({ product }) {
           </Box>
 
           {/* RIGHT: PRODUCT INFORMATION */}
+
           <Box
             sx={{
               width: "100%",
@@ -869,9 +1131,14 @@ export default function ProductDetails({ product }) {
                 sm: 4,
                 md: "clamp(20px, 2vw, 34px)",
               },
-              py: { xs: 3, md: 3 },
+              py: {
+                xs: 3,
+                md: 3,
+              },
             }}
           >
+            {/* PRODUCT BADGE */}
+
             {badge && (
               <Box
                 sx={{
@@ -897,10 +1164,17 @@ export default function ProductDetails({ product }) {
               </Box>
             )}
 
+            {/* PRODUCT NAME */}
+
             <Typography
               component="h1"
               sx={{
-                fontSize: { xs: 30, sm: 33, md: 32, lg: 35 },
+                fontSize: {
+                  xs: 30,
+                  sm: 33,
+                  md: 32,
+                  lg: 35,
+                },
                 fontWeight: 500,
                 lineHeight: 1.2,
                 color: COLORS.dark,
@@ -909,6 +1183,8 @@ export default function ProductDetails({ product }) {
             >
               {product.name}
             </Typography>
+
+            {/* RATING AND REVIEWS */}
 
             {(hasRating || reviewCount !== null) && (
               <Box
@@ -928,10 +1204,18 @@ export default function ProductDetails({ product }) {
                       max={5}
                       readOnly
                       size="small"
-                      sx={{ color: "#111", fontSize: 19 }}
+                      sx={{
+                        color: "#111",
+                        fontSize: 19,
+                      }}
                     />
 
-                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                    <Typography
+                      sx={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
                       {ratingValue.toFixed(1)}
                     </Typography>
                   </>
@@ -951,6 +1235,8 @@ export default function ProductDetails({ product }) {
                 )}
               </Box>
             )}
+
+            {/* BENEFITS */}
 
             {benefits.length > 0 && (
               <Box
@@ -979,6 +1265,8 @@ export default function ProductDetails({ product }) {
               </Box>
             )}
 
+            {/* DESCRIPTION */}
+
             <Typography
               sx={{
                 fontSize: 14,
@@ -990,18 +1278,35 @@ export default function ProductDetails({ product }) {
               {description}
             </Typography>
 
+            {/* INCLUDED ITEMS */}
+
             {included.length > 0 && (
               <Box sx={{ mb: 2 }}>
-                <Typography sx={{ fontSize: 14, fontWeight: 500, mb: 0.5 }}>
+                <Typography
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: 500,
+                    mb: 0.5,
+                  }}
+                >
                   This set includes:
                 </Typography>
 
-                <Box component="ul" sx={{ pl: 2.5, my: 0 }}>
+                <Box
+                  component="ul"
+                  sx={{
+                    pl: 2.5,
+                    my: 0,
+                  }}
+                >
                   {included.map((item, index) => (
                     <Typography
                       component="li"
                       key={`${item}-${index}`}
-                      sx={{ fontSize: 13, lineHeight: 1.7 }}
+                      sx={{
+                        fontSize: 13,
+                        lineHeight: 1.7,
+                      }}
                     >
                       {item}
                     </Typography>
@@ -1010,13 +1315,21 @@ export default function ProductDetails({ product }) {
               </Box>
             )}
 
+            {/* SIZE */}
+
             {(product.size || product.volume) && (
               <Typography
-                sx={{ fontSize: 13, color: COLORS.muted, mb: 2 }}
+                sx={{
+                  fontSize: 13,
+                  color: COLORS.muted,
+                  mb: 2,
+                }}
               >
                 {product.size || product.volume}
               </Typography>
             )}
+
+            {/* LOYALTY POINTS */}
 
             {points != null && (
               <Box
@@ -1027,19 +1340,38 @@ export default function ProductDetails({ product }) {
                   mb: 2,
                 }}
               >
-                <Typography sx={{ color: "#F47727", fontSize: 21 }}>
+                <Typography
+                  sx={{
+                    color: "#F47727",
+                    fontSize: 21,
+                  }}
+                >
                   ✹
                 </Typography>
 
-                <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 500,
+                  }}
+                >
                   Earn {points} points with this product.
                 </Typography>
               </Box>
             )}
 
+            {/* ========================================
+                SELECT SHADE
+            ======================================== */}
+
             {variants.length > 0 && (
               <Box sx={{ mb: 2.5 }}>
-                <Box sx={{ borderTop: "1px solid #E5E2DE", mb: 2 }} />
+                <Box
+                  sx={{
+                    borderTop: "1px solid #E5E2DE",
+                    mb: 2,
+                  }}
+                />
 
                 <Typography
                   sx={{
@@ -1053,12 +1385,22 @@ export default function ProductDetails({ product }) {
                 </Typography>
 
                 <Typography
-                  sx={{ fontSize: 12, color: COLORS.muted, mb: 1.5 }}
+                  sx={{
+                    fontSize: 12,
+                    color: COLORS.muted,
+                    mb: 1.5,
+                  }}
                 >
                   {selectedVariant}
                 </Typography>
 
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 1.5,
+                  }}
+                >
                   {variants.map((variant) => (
                     <Box
                       key={variant.name}
@@ -1075,7 +1417,9 @@ export default function ProductDetails({ product }) {
                         type="button"
                         onClick={() => handleVariantClick(variant)}
                         aria-label={`Select ${variant.name}`}
-                        aria-pressed={selectedVariant === variant.name}
+                        aria-pressed={
+                          selectedVariant === variant.name
+                        }
                         sx={{
                           width: 40,
                           height: 40,
@@ -1129,7 +1473,16 @@ export default function ProductDetails({ product }) {
               </Box>
             )}
 
-            <Box sx={{ borderTop: "1px solid #E5E2DE", mb: 2 }} />
+            {/* PRICE DIVIDER */}
+
+            <Box
+              sx={{
+                borderTop: "1px solid #E5E2DE",
+                mb: 2,
+              }}
+            />
+
+            {/* PRICE */}
 
             <Box
               sx={{
@@ -1139,16 +1492,28 @@ export default function ProductDetails({ product }) {
                 mb: 1.5,
               }}
             >
-              <Typography sx={{ fontSize: 20, fontWeight: 600 }}>
+              <Typography
+                sx={{
+                  fontSize: 20,
+                  fontWeight: 600,
+                }}
+              >
                 {priceText}
               </Typography>
 
               {valuePrice != null && (
-                <Typography sx={{ fontSize: 12, color: COLORS.muted }}>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    color: COLORS.muted,
+                  }}
+                >
                   (${valuePrice} VALUE)
                 </Typography>
               )}
             </Box>
+
+            {/* QUANTITY AND ADD TO BAG */}
 
             <Box
               sx={{
@@ -1159,6 +1524,8 @@ export default function ProductDetails({ product }) {
                 mb: 2,
               }}
             >
+              {/* QUANTITY */}
+
               <Box
                 sx={{
                   height: 48,
@@ -1175,22 +1542,30 @@ export default function ProductDetails({ product }) {
                   aria-label="Decrease quantity"
                   disabled={quantity <= 1}
                   onClick={() =>
-                    setQuantity((previous) => Math.max(1, previous - 1))
+                    setQuantity((previous) =>
+                      Math.max(1, previous - 1)
+                    )
                   }
                 >
                   <RemoveRoundedIcon sx={{ fontSize: 16 }} />
                 </IconButton>
 
-                <Typography sx={{ fontSize: 13 }}>{quantity}</Typography>
+                <Typography sx={{ fontSize: 13 }}>
+                  {quantity}
+                </Typography>
 
                 <IconButton
                   size="small"
                   aria-label="Increase quantity"
-                  onClick={() => setQuantity((previous) => previous + 1)}
+                  onClick={() =>
+                    setQuantity((previous) => previous + 1)
+                  }
                 >
                   <AddRoundedIcon sx={{ fontSize: 16 }} />
                 </IconButton>
               </Box>
+
+              {/* ADD TO BAG */}
 
               <Button
                 disableElevation
@@ -1207,10 +1582,18 @@ export default function ProductDetails({ product }) {
                   bgcolor: COLORS.blue,
                   color: "#fff",
                   justifyContent: "space-between",
-                  "&:hover": { bgcolor: "#456985" },
+                  "&:hover": {
+                    bgcolor: "#456985",
+                  },
                 }}
               >
-                <Typography sx={{ color: "#fff", fontSize: 11, fontWeight: 600 }}>
+                <Typography
+                  sx={{
+                    color: "#fff",
+                    fontSize: 11,
+                    fontWeight: 600,
+                  }}
+                >
                   ADD TO BAG
                 </Typography>
 
@@ -1224,20 +1607,33 @@ export default function ProductDetails({ product }) {
                   }}
                 >
                   {priceText}
-                  {valuePrice != null ? ` ($${valuePrice} VALUE)` : ""}
+                  {valuePrice != null
+                    ? ` ($${valuePrice} VALUE)`
+                    : ""}
                 </Typography>
               </Button>
             </Box>
 
+            {/* BAG MESSAGE */}
+
             {bagMessage && (
-              <Typography sx={{ fontSize: 12, color: COLORS.muted, mb: 1 }}>
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  color: COLORS.muted,
+                  mb: 1,
+                }}
+              >
                 {bagMessage}
               </Typography>
             )}
           </Box>
         </Box>
 
-        {/* HOW TO USE */}
+        {/* ========================================
+            HOW TO USE
+        ======================================== */}
+
         <Box
           sx={{
             width: "100%",
@@ -1250,19 +1646,40 @@ export default function ProductDetails({ product }) {
               xs: "auto",
               md: "620px",
             },
-            gap: { xs: 1.5, md: 1.5 },
-            px: { xs: 2, md: 4, lg: 6 },
-            py: { xs: 4, md: 5 },
+            gap: {
+              xs: 1.5,
+              md: 1.5,
+            },
+            px: {
+              xs: 2,
+              md: 4,
+              lg: 6,
+            },
+            py: {
+              xs: 4,
+              md: 5,
+            },
             alignItems: "stretch",
-            "& > *": { height: { md: "100%" } },
+            "& > *": {
+              height: {
+                md: "100%",
+              },
+            },
           }}
         >
           {/* FIRST BOX: IMAGE FROM API */}
+
           <Box
             sx={{
               width: "100%",
-              height: { xs: "auto", md: "100%" },
-              aspectRatio: { xs: "1 / 1", md: "auto" },
+              height: {
+                xs: "auto",
+                md: "100%",
+              },
+              aspectRatio: {
+                xs: "1 / 1",
+                md: "auto",
+              },
               position: "relative",
               overflow: "hidden",
               bgcolor: "#F1EFED",
@@ -1285,11 +1702,18 @@ export default function ProductDetails({ product }) {
           </Box>
 
           {/* SECOND BOX: VIDEO FROM API */}
+
           <Box
             sx={{
               width: "100%",
-              height: { xs: "auto", md: "100%" },
-              aspectRatio: { xs: "1 / 1", md: "auto" },
+              height: {
+                xs: "auto",
+                md: "100%",
+              },
+              aspectRatio: {
+                xs: "1 / 1",
+                md: "auto",
+              },
               position: "relative",
               overflow: "hidden",
               bgcolor: "#F1EFED",
@@ -1307,8 +1731,12 @@ export default function ProductDetails({ product }) {
                   loop
                   playsInline
                   preload="metadata"
-                  onPlay={() => setIsHowToUseVideoPlaying(true)}
-                  onPause={() => setIsHowToUseVideoPlaying(false)}
+                  onPlay={() =>
+                    setIsHowToUseVideoPlaying(true)
+                  }
+                  onPause={() =>
+                    setIsHowToUseVideoPlaying(false)
+                  }
                   sx={{
                     display: "block",
                     width: "100%",
@@ -1318,9 +1746,13 @@ export default function ProductDetails({ product }) {
                   }}
                 />
 
+                {/* PLAY / PAUSE */}
+
                 <IconButton
                   aria-label={
-                    isHowToUseVideoPlaying ? "Pause video" : "Play video"
+                    isHowToUseVideoPlaying
+                      ? "Pause video"
+                      : "Play video"
                   }
                   onClick={toggleHowToUseVideoPlayback}
                   sx={{
@@ -1333,7 +1765,9 @@ export default function ProductDetails({ product }) {
                     bgcolor: "rgba(255,255,255,0.94)",
                     border: "1px solid rgba(0,0,0,0.08)",
                     boxShadow: "0 2px 10px rgba(0,0,0,0.16)",
-                    "&:hover": { bgcolor: "#fff" },
+                    "&:hover": {
+                      bgcolor: "#fff",
+                    },
                   }}
                 >
                   {isHowToUseVideoPlaying ? (
@@ -1343,9 +1777,13 @@ export default function ProductDetails({ product }) {
                   )}
                 </IconButton>
 
+                {/* MUTE / UNMUTE */}
+
                 <IconButton
                   aria-label={
-                    isHowToUseVideoMuted ? "Unmute video" : "Mute video"
+                    isHowToUseVideoMuted
+                      ? "Unmute video"
+                      : "Mute video"
                   }
                   onClick={toggleHowToUseVideoSound}
                   sx={{
@@ -1358,7 +1796,9 @@ export default function ProductDetails({ product }) {
                     bgcolor: "rgba(255,255,255,0.94)",
                     border: "1px solid rgba(0,0,0,0.08)",
                     boxShadow: "0 2px 10px rgba(0,0,0,0.16)",
-                    "&:hover": { bgcolor: "#fff" },
+                    "&:hover": {
+                      bgcolor: "#fff",
+                    },
                   }}
                 >
                   {isHowToUseVideoMuted ? (
@@ -1372,19 +1812,33 @@ export default function ProductDetails({ product }) {
           </Box>
 
           {/* THIRD BOX: TEXT FROM API */}
+
           <Box
             sx={{
               width: "100%",
-              height: { md: "100%" },
-              minHeight: { xs: 300, md: 0 },
+              height: {
+                md: "100%",
+              },
+              minHeight: {
+                xs: 300,
+                md: 0,
+              },
               bgcolor: "#537899",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               textAlign: "center",
-              px: { xs: 3, sm: 4, md: 4, lg: 5 },
-              py: { xs: 4, md: 5 },
+              px: {
+                xs: 3,
+                sm: 4,
+                md: 4,
+                lg: 5,
+              },
+              py: {
+                xs: 4,
+                md: 5,
+              },
               overflowY: "auto",
             }}
           >
@@ -1395,7 +1849,10 @@ export default function ProductDetails({ product }) {
                   width: "100%",
                   maxWidth: 430,
                   mx: "auto",
-                  fontSize: { xs: 25, md: 27 },
+                  fontSize: {
+                    xs: 25,
+                    md: 27,
+                  },
                   fontWeight: 500,
                   letterSpacing: "0.02em",
                   lineHeight: 1.3,
@@ -1425,7 +1882,10 @@ export default function ProductDetails({ product }) {
                   <Typography
                     component="h3"
                     sx={{
-                      fontSize: { xs: 19, md: 21 },
+                      fontSize: {
+                        xs: 19,
+                        md: 21,
+                      },
                       fontWeight: 500,
                       fontStyle: "normal",
                       letterSpacing: "0.01em",
@@ -1441,9 +1901,15 @@ export default function ProductDetails({ product }) {
                 {step.description && (
                   <Typography
                     sx={{
-                      fontSize: { xs: 13, md: 14 },
+                      fontSize: {
+                        xs: 13,
+                        md: 14,
+                      },
                       fontWeight: 400,
-                      lineHeight: { xs: 1.9, md: 2 },
+                      lineHeight: {
+                        xs: 1.9,
+                        md: 2,
+                      },
                       letterSpacing: "0.01em",
                       color: "rgba(255,255,255,0.92)",
                       whiteSpace: "pre-line",
@@ -1458,7 +1924,10 @@ export default function ProductDetails({ product }) {
           </Box>
         </Box>
 
-        {/* KEY INGREDIENTS */}
+        {/* ========================================
+            KEY INGREDIENTS
+        ======================================== */}
+
         {(keyIngredientsImage || keyIngredients.length > 0) && (
           <Box
             component="section"
@@ -1472,19 +1941,35 @@ export default function ProductDetails({ product }) {
                   : "minmax(0, 1fr)",
               },
               alignItems: "stretch",
-              px: { xs: 2, md: 4, lg: 6 },
-              py: { xs: 4, md: 5 },
-              gap: { xs: 2, md: 3 },
+              px: {
+                xs: 2,
+                md: 4,
+                lg: 6,
+              },
+              py: {
+                xs: 4,
+                md: 5,
+              },
+              gap: {
+                xs: 2,
+                md: 3,
+              },
             }}
           >
             {/* LEFT: IMAGE FROM API */}
+
             {keyIngredientsImage && (
               <Box
                 sx={{
                   width: "100%",
                   minWidth: 0,
-                  aspectRatio: { xs: "1 / 1", md: "4 / 5" },
-                  maxHeight: { md: 760 },
+                  aspectRatio: {
+                    xs: "1 / 1",
+                    md: "4 / 5",
+                  },
+                  maxHeight: {
+                    md: 760,
+                  },
                   overflow: "hidden",
                   bgcolor: "#F1EFED",
                 }}
@@ -1506,29 +1991,48 @@ export default function ProductDetails({ product }) {
             )}
 
             {/* RIGHT: KEY INGREDIENTS ACCORDION */}
+
             <Box
               sx={{
                 width: "100%",
                 minWidth: 0,
-                minHeight: { xs: 320, md: 0 },
+                minHeight: {
+                  xs: 320,
+                  md: 0,
+                },
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
                 alignItems: "flex-start",
                 bgcolor: "#FFFFFF",
-                px: { xs: 3, sm: 4, md: 5, lg: 7 },
-                py: { xs: 4, md: 6 },
+                px: {
+                  xs: 3,
+                  sm: 4,
+                  md: 5,
+                  lg: 7,
+                },
+                py: {
+                  xs: 4,
+                  md: 6,
+                },
               }}
             >
               <Typography
                 component="h2"
                 sx={{
-                  fontSize: { xs: 25, sm: 28, md: 32 },
+                  fontSize: {
+                    xs: 25,
+                    sm: 28,
+                    md: 32,
+                  },
                   fontWeight: 500,
                   lineHeight: 1.3,
                   letterSpacing: "0.02em",
                   color: COLORS.dark,
-                  mb: { xs: 3, md: 4 },
+                  mb: {
+                    xs: 3,
+                    md: 4,
+                  },
                 }}
               >
                 Key Ingredients
@@ -1536,6 +2040,7 @@ export default function ProductDetails({ product }) {
 
               {keyIngredients.map((ingredient, index) => {
                 const isExpanded = expandedIngredient === index;
+
                 const panelId = `key-ingredient-panel-${index}`;
 
                 return (
@@ -1543,10 +2048,15 @@ export default function ProductDetails({ product }) {
                     key={`${ingredient.title}-${index}`}
                     sx={{
                       width: "100%",
-                      borderTop: index === 0 ? "1px solid #D8D3CE" : "none",
+                      borderTop:
+                        index === 0
+                          ? "1px solid #D8D3CE"
+                          : "none",
                       borderBottom: "1px solid #D8D3CE",
                     }}
                   >
+                    {/* ACCORDION BUTTON */}
+
                     <Box
                       component="button"
                       type="button"
@@ -1580,7 +2090,10 @@ export default function ProductDetails({ product }) {
                         component="span"
                         sx={{
                           fontFamily: FONT,
-                          fontSize: { xs: 12, md: 13 },
+                          fontSize: {
+                            xs: 12,
+                            md: 13,
+                          },
                           fontWeight: 500,
                           lineHeight: 1.6,
                           letterSpacing: "0.045em",
@@ -1602,7 +2115,9 @@ export default function ProductDetails({ product }) {
                         }}
                       >
                         <motion.span
-                          animate={{ rotate: isExpanded ? 180 : 0 }}
+                          animate={{
+                            rotate: isExpanded ? 180 : 0,
+                          }}
                           transition={{
                             duration: 0.35,
                             ease: [0.22, 1, 0.36, 1],
@@ -1614,22 +2129,40 @@ export default function ProductDetails({ product }) {
                           }}
                         >
                           {isExpanded ? (
-                            <RemoveRoundedIcon sx={{ fontSize: 21 }} />
+                            <RemoveRoundedIcon
+                              sx={{ fontSize: 21 }}
+                            />
                           ) : (
-                            <AddRoundedIcon sx={{ fontSize: 21 }} />
+                            <AddRoundedIcon
+                              sx={{ fontSize: 21 }}
+                            />
                           )}
                         </motion.span>
                       </Box>
                     </Box>
+
+                    {/* ACCORDION CONTENT */}
 
                     <AnimatePresence initial={false}>
                       {isExpanded && ingredient.description && (
                         <motion.div
                           key={panelId}
                           id={panelId}
-                          initial={{ height: 0, opacity: 0, y: -8 }}
-                          animate={{ height: "auto", opacity: 1, y: 0 }}
-                          exit={{ height: 0, opacity: 0, y: -8 }}
+                          initial={{
+                            height: 0,
+                            opacity: 0,
+                            y: -8,
+                          }}
+                          animate={{
+                            height: "auto",
+                            opacity: 1,
+                            y: 0,
+                          }}
+                          exit={{
+                            height: 0,
+                            opacity: 0,
+                            y: -8,
+                          }}
                           transition={{
                             height: {
                               duration: 0.55,
@@ -1644,19 +2177,30 @@ export default function ProductDetails({ product }) {
                               ease: [0.22, 1, 0.36, 1],
                             },
                           }}
-                          style={{ overflow: "hidden" }}
+                          style={{
+                            overflow: "hidden",
+                          }}
                         >
                           <Box
                             sx={{
                               pb: 2.5,
-                              pr: { xs: 2, md: 4 },
+                              pr: {
+                                xs: 2,
+                                md: 4,
+                              },
                             }}
                           >
                             <Typography
                               sx={{
-                                fontSize: { xs: 13, md: 14 },
+                                fontSize: {
+                                  xs: 13,
+                                  md: 14,
+                                },
                                 fontWeight: 400,
-                                lineHeight: { xs: 1.85, md: 2 },
+                                lineHeight: {
+                                  xs: 1.85,
+                                  md: 2,
+                                },
                                 color: "#55504B",
                                 whiteSpace: "pre-line",
                               }}
