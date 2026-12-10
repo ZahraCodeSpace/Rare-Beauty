@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -27,16 +28,13 @@ const swatchColors = {
   cherry: "#C32F4D",
   poppy: "#D64A43",
   "sweet mint": "#9DBF9F",
-
   "pistachio milk": "#A8B987",
-
   sand: "#D6AE7F",
   clay: "#B97854",
   dune: "#C9974D",
   desert: "#915B3F",
   haze: "#744A3D",
   sienna: "#75463B",
-
   "soft strawberry": "#D36D7E",
   "pink sunset": "#E78A72",
   "sweet rosé": "#D987A1",
@@ -44,7 +42,6 @@ const swatchColors = {
   "dusty rose": "#B36F82",
   "berry spritz": "#963A59",
   "pink guava blush": "#D85F7E",
-
   sugar: "#C17F8B",
   toffee: "#956044",
   rosé: "#B96679",
@@ -53,19 +50,16 @@ const swatchColors = {
   cinnamon: "#A04E39",
   espresso: "#49332D",
   brownie: "#704333",
-
   almond: "#AF7758",
   slipper: "#D4778D",
   rosette: "#A84D6D",
   maple: "#92513D",
   plum: "#703B59",
   mocha: "#79503F",
-
   "shade 1": "#F0CDB0",
   "shade 2.5": "#E3B18D",
   "shade 5": "#C48660",
   "shade 10": "#805038",
-
   "pink cloud": "#DF9EB6",
   "rose bud": "#BD6987",
   "bare sand": "#C4A184",
@@ -74,7 +68,6 @@ const swatchColors = {
   "soft mauve": "#99677D",
   "midnight berry": "#66354C",
   "rosewood nights": "#804A4B",
-
   bronzing: "#AD7044",
   illuminating: "#DDB875",
 };
@@ -134,7 +127,13 @@ function getSwatchColor(name, index) {
 
 function getProductColors(product) {
   if (Array.isArray(product.colors)) {
-    return product.colors;
+    return product.colors
+      .map((color) =>
+        typeof color === "string"
+          ? color
+          : color?.name || ""
+      )
+      .filter(Boolean);
   }
 
   if (typeof product.colors === "string") {
@@ -211,7 +210,6 @@ export default function ProductCard({ product }) {
 
   const addItem = useCartStore((state) => state.addItem);
 
-  // The card image now changes with the selected shade.
   const currentImage = getShadeImage(product, selectedShade);
 
   const productUrl = selectedShade
@@ -238,6 +236,12 @@ export default function ProductCard({ product }) {
         display: "flex",
         flexDirection: "column",
         bgcolor: "transparent",
+        "&:hover .product-card-image": {
+          transform: {
+            xs: "none",
+            md: "scale(1.045)",
+          },
+        },
       }}
     >
       {/* PRODUCT IMAGE */}
@@ -255,7 +259,8 @@ export default function ProductCard({ product }) {
             width: "100%",
             aspectRatio: "1 / 1",
             overflow: "hidden",
-            bgcolor: "#F2F0ED",
+            bgcolor: "#F4EFEC",
+            border: "1px solid rgba(120, 91, 82, 0.06)",
           }}
         >
           {product.badge && (
@@ -265,12 +270,12 @@ export default function ProductCard({ product }) {
               sx={{
                 position: "absolute",
                 zIndex: 2,
-                top: 12,
-                left: 12,
+                top: { xs: 8, md: 12 },
+                left: { xs: 8, md: 12 },
                 height: 25,
-                borderRadius: 5,
+                borderRadius: 1,
                 bgcolor: "#fff",
-                color: "#292421",
+                color: "#382D2A",
                 fontSize: 9,
                 fontWeight: 700,
                 letterSpacing: "0.07em",
@@ -283,6 +288,7 @@ export default function ProductCard({ product }) {
 
           <Box
             component="img"
+            className="product-card-image"
             src={currentImage}
             alt={`${product.name} ${selectedShade}`}
             loading="lazy"
@@ -291,10 +297,7 @@ export default function ProductCard({ product }) {
               height: "100%",
               display: "block",
               objectFit: "contain",
-              transition: "transform 0.45s ease, opacity 0.2s ease",
-              "&:hover": {
-                transform: "scale(1.05)",
-              },
+              transition: "transform 0.7s cubic-bezier(0.2, 0.65, 0.3, 1)",
             }}
           />
         </Box>
@@ -308,19 +311,19 @@ export default function ProductCard({ product }) {
           display: "flex",
           flexDirection: "column",
           minWidth: 0,
-          pt: 2,
+          pt: { xs: 1.5, md: 2 },
         }}
       >
         {/* PRODUCT NAME */}
 
-        <Box sx={{ minHeight: { xs: 44, md: 48 } }}>
+        <Box sx={{ minHeight: { xs: 42, md: 48 } }}>
           <Typography
             component="h2"
             sx={{
               fontFamily: "var(--font-geist-sans), Arial, sans-serif",
-              fontSize: { xs: 14, sm: 15, md: 17 },
+              fontSize: { xs: 13, sm: 15, md: 16 },
               fontWeight: 650,
-              color: "#292421",
+              color: "#382D2A",
               lineHeight: 1.45,
               display: "-webkit-box",
               WebkitLineClamp: 2,
@@ -344,9 +347,10 @@ export default function ProductCard({ product }) {
           {selectedShade && (
             <Typography
               sx={{
-                fontSize: 12,
-                color: "#8C6E68",
+                fontSize: 11,
+                color: "#96746E",
                 fontWeight: 500,
+                letterSpacing: "0.02em",
               }}
             >
               {selectedShade}
@@ -359,9 +363,9 @@ export default function ProductCard({ product }) {
         <Box sx={{ minHeight: { xs: 55, md: 56 } }}>
           <Typography
             sx={{
-              fontSize: { xs: 11, sm: 12, md: 13 },
-              lineHeight: 1.65,
-              color: "#635D59",
+              fontSize: { xs: 10, sm: 12, md: 12 },
+              lineHeight: 1.7,
+              color: "#766C67",
               display: "-webkit-box",
               WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",
@@ -416,7 +420,7 @@ export default function ProductCard({ product }) {
                   cursor: "pointer",
                   touchAction: "manipulation",
                   WebkitTapHighlightColor: "transparent",
-                  transition: "transform 0.18s ease",
+                  transition: "transform 0.2s ease",
                   "&:hover": {
                     transform: {
                       xs: "none",
@@ -464,17 +468,17 @@ export default function ProductCard({ product }) {
             minHeight: 43,
             px: 1.5,
             borderRadius: 0,
-            bgcolor: added ? "#7C9986" : "#EEECE9",
-            color: added ? "#fff" : "#24211F",
+            bgcolor: added ? "#7C9986" : "#EDE5E1",
+            color: added ? "#fff" : "#382D2A",
             display: "flex",
             justifyContent: "space-between",
             gap: 1,
             fontSize: { xs: 9, sm: 10, md: 11 },
             fontWeight: 700,
             letterSpacing: "0.09em",
-            transition: "background-color 0.25s ease",
+            transition: "background-color 0.3s ease, color 0.3s ease",
             "&:hover": {
-              bgcolor: added ? "#6B8876" : "#292421",
+              bgcolor: added ? "#6B8876" : "#382D2A",
               color: "#fff",
             },
           }}

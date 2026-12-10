@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef } from "react";
@@ -28,16 +29,16 @@ const PRODUCTS = [
           "https://res.cloudinary.com/p9tvsild/image/upload/v1796484324/Almond-Lip-Stains-Main.jpg",
       },
       {
-        name: "Slipper",
+        name: "Rosette",
         color: "#C18A79",
         image:
-          "https://res.cloudinary.com/p9tvsild/image/upload/v1796489344/Slipper-Lip-Stains-Main.jpg",
+          "https://res.cloudinary.com/p9tvsild/image/upload/v1796489372/Rosette-Lip-Stains-Main.jpg",
       },
       {
-        name: "Rosette",
+        name: "Slipper",
         color: "#C66F80",
         image:
-          "https://res.cloudinary.com/p9tvsild/image/upload/v1796489372/Rosette-Lip-Stains-Main.jpg",
+          "https://res.cloudinary.com/p9tvsild/image/upload/v1796489344/Slipper-Lip-Stains-Main.jpg",
       },
       {
         name: "Maple",
@@ -140,7 +141,7 @@ const PRODUCTS = [
         name: "Soft Strawberry",
         color: "#D66B78",
         image:
-          "https://res.cloudinary.com/p9tvsild/image/upload/v1796482448/Blush-Butter-Balm-Soft-Strawberry.jpg",
+          "https://res.cloudinary.com/p9tvsild/image/upload/v1796921959/Blush-Butter-Balm-Soft-Strawberry.jpg",
       },
       {
         name: "Pink Sunset",
@@ -369,8 +370,6 @@ export default function HomeSlider() {
                       flexDirection: "column",
                     }}
                   >
-                    {/* Main Image / Video */}
-
                     <Box
                       onMouseEnter={() =>
                         setHoveredId(product.id)
@@ -416,8 +415,6 @@ export default function HomeSlider() {
                       </Link>
                     </Box>
 
-                    {/* Bottom Product Information */}
-
                     <Box
                       sx={{
                         display: "flex",
@@ -427,8 +424,6 @@ export default function HomeSlider() {
                         minWidth: 0,
                       }}
                     >
-                      {/* Square Avatar */}
-
                       <Link
                         href={productUrl}
                         style={{
@@ -451,8 +446,6 @@ export default function HomeSlider() {
                           }}
                         />
                       </Link>
-
-                      {/* Product Details */}
 
                       <Box
                         sx={{
@@ -524,8 +517,6 @@ export default function HomeSlider() {
                             )}
                           </Box>
 
-                          {/* Color Swatches */}
-
                           {product.variants.length > 0 && (
                             <Box
                               sx={{
@@ -595,8 +586,6 @@ export default function HomeSlider() {
                           )}
                         </Box>
 
-                        {/* Add to Bag Button + Price */}
-
                         <Button
                           component={Link}
                           href={productUrl}
@@ -660,7 +649,6 @@ export default function HomeSlider() {
           </Swiper>
 
           {/* Previous Arrow */}
-
           <Box
             component="button"
             type="button"
@@ -671,11 +659,24 @@ export default function HomeSlider() {
               left: { xs: 4, md: 12 },
             }}
           >
-            ‹
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M15 5L8 12L15 19"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </Box>
 
           {/* Next Arrow */}
-
           <Box
             component="button"
             type="button"
@@ -686,7 +687,21 @@ export default function HomeSlider() {
               right: { xs: 4, md: 12 },
             }}
           >
-            ›
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M9 5L16 12L9 19"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </Box>
         </Box>
       </Container>
@@ -702,19 +717,27 @@ const arrowSx = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  width: { xs: 32, md: 40 },
-  height: { xs: 32, md: 40 },
+  width: { xs: 34, md: 42 },
+  height: { xs: 34, md: 42 },
   p: 0,
-  border: "1px solid #EAE5E1",
+  border: "1px solid rgba(56, 45, 42, 0.16)",
   borderRadius: "50%",
-  bgcolor: "#fff",
+  bgcolor: "rgba(255, 255, 255, 0.92)",
   color: "#382D2A",
-  fontSize: { xs: 23, md: 29 },
-  lineHeight: 1,
   cursor: "pointer",
-  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+  boxShadow: "0 2px 10px rgba(56, 45, 42, 0.08)",
+  backdropFilter: "blur(6px)",
+  transition:
+    "background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
   "&:hover": {
-    bgcolor: "#F7F5F2",
+    bgcolor: "#382D2A",
+    color: "#fff",
+    borderColor: "#382D2A",
+    boxShadow: "0 4px 14px rgba(56, 45, 42, 0.16)",
+  },
+  "&:focus-visible": {
+    outline: "2px solid #7B98B5",
+    outlineOffset: 3,
   },
 };
 

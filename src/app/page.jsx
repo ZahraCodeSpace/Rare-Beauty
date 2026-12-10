@@ -1,12 +1,15 @@
-import React from 'react'
-import Hero from './components/Hero/Hero'
+import Hero from "./components/Hero/Hero";
 import HomeSlider from "./components/HomeSlider/HomeSlider";
+import ScrollReveal from "./components/ScrollReveal";
 
-export default function page() {
+export default function HomePage() {
   return (
-    <div>
+    <main>
       <Hero />
-      <HomeSlider />
-    </div>
-  )
+
+      <ScrollReveal delay={0.08}>
+        <HomeSlider />
+      </ScrollReveal>
+    </main>
+  );
 }

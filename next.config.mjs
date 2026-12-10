@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
-  allowedDevOrigins: ["10.179.83.144"],
+  allowedDevOrigins: ["172.28.38.144"],
   reactCompiler: true,
   turbopack: {
     rules: {
@@ -14,3 +14,5 @@ const nextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());

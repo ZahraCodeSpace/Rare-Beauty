@@ -1,9 +1,14 @@
+
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { Box, Button, Typography } from "@mui/material";
+import { motion } from "framer-motion";
 
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <Box
       component="section"
@@ -11,13 +16,13 @@ export default function Hero() {
         position: "relative",
         width: "100%",
         height: {
-          xs: 650,
-          sm: 850,
+          xs: 570,
+          sm: 680,
           md: 750,
         },
         minHeight: {
-          xs: 620,
-          sm: 680,
+          xs: 530,
+          sm: 620,
           md: 560,
         },
         overflow: "hidden",
@@ -25,32 +30,41 @@ export default function Hero() {
         color: "#fff",
       }}
     >
-      {/* Responsive hero image */}
+      {/* Hero Image */}
       <Box
-        component="picture"
         sx={{
           position: "absolute",
           inset: 0,
-          display: "block",
           width: "100%",
           height: "100%",
         }}
       >
-        <Box
-          component="img"
-          src="https://res.cloudinary.com/p9tvsild/image/upload/v1796745433/Dew-Kissed_Luxury_Skincare_Still_Life.png"
-          alt="Luxury skincare and beauty products"
-          sx={{
+        <picture
+          style={{
             display: "block",
             width: "100%",
             height: "100%",
-            objectFit: "cover",
-            objectPosition: {
-              xs: "center bottom",
-              md: "center",
-            },
           }}
-        />
+        >
+          <source
+            media="(max-width: 599px)"
+            srcSet="https://res.cloudinary.com/p9tvsild/image/upload/f_auto,q_100/v1796925879/Pastel_Blue_Skincare_Still_Life.png"
+          />
+
+          <img
+            src="https://res.cloudinary.com/p9tvsild/image/upload/f_auto,q_100/v1796745433/Dew-Kissed_Luxury_Skincare_Still_Life.png"
+            alt="Luxury skincare and beauty products"
+            loading="eager"
+            fetchPriority="high"
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center center",
+            }}
+          />
+        </picture>
       </Box>
 
       {/* Overlay */}
@@ -60,133 +74,147 @@ export default function Hero() {
           inset: 0,
           pointerEvents: "none",
           background: {
-            xs: "linear-gradient(180deg, rgba(80, 35, 40, 0.30) 0%, rgba(80, 35, 40, 0.05) 45%, rgba(80, 35, 40, 0) 100%)",
-            md: "linear-gradient(90deg, rgba(80, 35, 40, 0.18) 0%, rgba(80, 35, 40, 0.03) 48%, rgba(80, 35, 40, 0) 70%)",
+            xs: "linear-gradient(180deg, rgba(80, 35, 40, 0.38) 0%, rgba(80, 35, 40, 0.12) 48%, rgba(80, 35, 40, 0.02) 100%)",
+            md: "linear-gradient(90deg, rgba(80, 35, 40, 0.22) 0%, rgba(80, 35, 40, 0.05) 50%, rgba(80, 35, 40, 0) 75%)",
           },
         }}
       />
 
-      {/* Hero content */}
-      <Box
-        sx={{
+      {/* Hero Content */}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.9,
+          delay: reduceMotion ? 0 : 0.15,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        style={{
           position: "relative",
           zIndex: 1,
-          display: "flex",
-          alignItems: {
-            xs: "flex-start",
-            md: "center",
-          },
-          justifyContent: "flex-start",
-          width: "100%",
           height: "100%",
-          boxSizing: "border-box",
-          px: {
-            xs: 2.5,
-            sm: 4,
-            md: "3.2vw",
-            lg: "3.2vw",
-          },
-          pt: {
-            xs: 5,
-            sm: 6,
-            md: 0,
-          },
         }}
       >
         <Box
           sx={{
-            width: "100%",
-            maxWidth: {
-              xs: 420,
-              md: 530,
-              lg: 600,
-            },
             display: "flex",
-            flexDirection: "column",
             alignItems: {
-              xs: "center",
-              md: "flex-start",
+              xs: "flex-start",
+              md: "center",
             },
-            textAlign: {
-              xs: "center",
-              md: "left",
+            justifyContent: "flex-start",
+            width: "100%",
+            height: "100%",
+            boxSizing: "border-box",
+            px: {
+              xs: 2.5,
+              sm: 4,
+              md: "3.2vw",
+            },
+            pt: {
+              xs: 5,
+              sm: 6,
+              md: 0,
             },
           }}
         >
-          <Typography
-            component="h1"
+          <Box
             sx={{
-              fontFamily: "var(--font-bodoni), Georgia, serif",
-              fontSize: {
-                xs: "clamp(38px, 9vw, 48px)",
-                sm: "clamp(48px, 6vw, 62px)",
-                md: "clamp(54px, 4.2vw, 72px)",
+              width: "100%",
+              maxWidth: {
+                xs: 360,
+                sm: 440,
+                md: 530,
+                lg: 600,
               },
-              fontWeight: 400,
-              lineHeight: {
-                xs: 1.02,
-                md: 0.98,
+              mx: {
+                xs: "auto",
+                md: 0,
               },
-              letterSpacing: "-0.035em",
-              mb: {
-                xs: 2,
-                md: 2.5,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: {
+                xs: "center",
+                md: "flex-start",
               },
-              textWrap: "balance",
-            }}
-          >
-            The Perfect Gift
-            <br />
-            Starts Here
-          </Typography>
-
-          <Typography
-            component="p"
-            sx={{
-              maxWidth: 470,
-              fontSize: {
-                xs: 15,
-                sm: 17,
-                md: 18,
-              },
-              fontWeight: 500,
-              lineHeight: 1.5,
-              mb: {
-                xs: 3,
-                md: 2.5,
+              textAlign: {
+                xs: "center",
+                md: "left",
               },
             }}
           >
-            Find something they’ll love in just a few steps.
-          </Typography>
+            <Typography
+              component="h1"
+              sx={{
+                fontFamily: "var(--font-bodoni), Georgia, serif",
+                fontSize: {
+                  xs: "clamp(36px, 8.5vw, 44px)",
+                  sm: "clamp(46px, 6vw, 60px)",
+                  md: "clamp(54px, 4.2vw, 72px)",
+                },
+                fontWeight: 400,
+                lineHeight: 1,
+                letterSpacing: "-0.035em",
+                mb: {
+                  xs: 1.8,
+                  md: 2.5,
+                },
+                textWrap: "balance",
+              }}
+            >
+              The Perfect Gift
+              <br />
+              Starts Here
+            </Typography>
 
-          <Button
-            component={Link}
-            href="/shop"
-            variant="outlined"
-            sx={{
-              minWidth: {
-                xs: 210,
-                md: 220,
-              },
-              minHeight: 44,
-              px: 3,
-              borderRadius: 0,
-              borderColor: "#fff",
-              color: "#fff",
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: "0.28em",
-              "&:hover": {
+            <Typography
+              component="p"
+              sx={{
+                maxWidth: 420,
+                fontSize: {
+                  xs: 14,
+                  sm: 16,
+                  md: 18,
+                },
+                fontWeight: 500,
+                lineHeight: 1.5,
+                mb: {
+                  xs: 2.5,
+                  md: 2.5,
+                },
+              }}
+            >
+              Find something they’ll love in just a few steps.
+            </Typography>
+
+            <Button
+              component={Link}
+              href="/shop"
+              variant="outlined"
+              sx={{
+                minWidth: {
+                  xs: 185,
+                  md: 220,
+                },
+                minHeight: 44,
+                px: 3,
+                borderRadius: 0,
                 borderColor: "#fff",
-                bgcolor: "rgba(255,255,255,0.12)",
-              },
-            }}
-          >
-            NEW SHOP
-          </Button>
+                color: "#fff",
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: "0.25em",
+                "&:hover": {
+                  borderColor: "#fff",
+                  bgcolor: "rgba(255,255,255,0.12)",
+                },
+              }}
+            >
+              NEW SHOP
+            </Button>
+          </Box>
         </Box>
-      </Box>
+      </motion.div>
     </Box>
   );
 }

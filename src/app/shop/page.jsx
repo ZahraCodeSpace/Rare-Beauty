@@ -1,5 +1,7 @@
+
 import { Box, Container, Typography } from "@mui/material";
 import ProductCard from "../components/ProductCard/ProductCard";
+import ScrollReveal from "../components/ScrollReveal";
 
 const API_URLS = [
   "https://6b14132bfcefbeb981f43a38.mockapi.io/products",
@@ -122,11 +124,15 @@ export default async function ShopPage() {
                 },
               }}
             >
-              {products.map((product) => (
-                <ProductCard
+              {products.map((product, index) => (
+                <ScrollReveal
                   key={product.id}
-                  product={product}
-                />
+                  delay={(index % 4) * 0.07}
+                >
+                  <ProductCard
+                    product={product}
+                  />
+                </ScrollReveal>
               ))}
             </Box>
           )}
