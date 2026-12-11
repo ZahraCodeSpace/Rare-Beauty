@@ -46,19 +46,18 @@ const PRODUCTS = [
         image:
           "https://res.cloudinary.com/p9tvsild/image/upload/v1796489398/Maple-Lip-Stains-Main.jpg",
       },
-{
-  name: "Plum",
-  color: "#703B59",
-  image:
-    "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FPlump-Lip-Stains-Main.jpg%3Fv%3D1769028842%26width%3D2000",
-},
-{
-  name: "Mocha",
-  color: "#79503F",
-  image:
-    "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FMocha-Lip-Stains-Main.jpg%3Fv%3D1769028828%26width%3D2000",
-},
-
+      {
+        name: "Plum",
+        color: "#703B59",
+        image:
+          "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FPlump-Lip-Stains-Main.jpg%3Fv%3D1769028842%26width%3D2000",
+      },
+      {
+        name: "Mocha",
+        color: "#79503F",
+        image:
+          "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FMocha-Lip-Stains-Main.jpg%3Fv%3D1769028828%26width%3D2000",
+      },
     ],
   },
   {
@@ -296,7 +295,15 @@ export default function HomeSlider() {
         overflow: "hidden",
       }}
     >
-      <Container maxWidth="xl">
+      <Container
+        maxWidth={false}
+        disableGutters
+        sx={{
+          width: "100%",
+          maxWidth: "none",
+          px: 0,
+        }}
+      >
         <Box
           sx={{
             display: "flex",
@@ -309,7 +316,7 @@ export default function HomeSlider() {
             component="h2"
             sx={{
               fontFamily: "var(--font-bodoni), Georgia, serif",
-              fontSize: { xs: 28, md: 38 },
+              fontSize: { xs: 30, md: 40 },
               fontWeight: 400,
               color: "#382D2A",
             }}
@@ -395,7 +402,8 @@ export default function HomeSlider() {
                         overflow: "hidden",
                         bgcolor: "#F7F5F2",
                         aspectRatio: "4 / 5",
-                        width: "100%",
+                        width: "calc(100% - 4px)",
+                        mx: "2px",
                       }}
                     >
                       <Link
@@ -433,7 +441,7 @@ export default function HomeSlider() {
                         display: "flex",
                         alignItems: "center",
                         gap: { xs: 1, md: 1.25 },
-                        mt: 1.3,
+                        mt: 1.4,
                         minWidth: 0,
                       }}
                     >
@@ -490,9 +498,9 @@ export default function HomeSlider() {
                               <Typography
                                 sx={{
                                   fontSize: {
-                                    xs: 10,
-                                    sm: 11,
-                                    md: 12,
+                                    xs: 12,
+                                    sm: 13,
+                                    md: 14,
                                   },
                                   color: "#382D2A",
                                   fontWeight: 600,
@@ -513,9 +521,9 @@ export default function HomeSlider() {
                                   flexShrink: 0,
                                   maxWidth: "45%",
                                   fontSize: {
-                                    xs: 8,
-                                    sm: 9,
-                                    md: 10,
+                                    xs: 9,
+                                    sm: 10,
+                                    md: 11,
                                   },
                                   color: "#382D2A",
                                   fontWeight: 500,
@@ -564,14 +572,14 @@ export default function HomeSlider() {
                                       justifyContent: "center",
                                       flexShrink: 0,
                                       width: {
-                                        xs: 19,
-                                        sm: 21,
-                                        md: 23,
+                                        xs: 20,
+                                        sm: 22,
+                                        md: 24,
                                       },
                                       height: {
-                                        xs: 19,
-                                        sm: 21,
-                                        md: 23,
+                                        xs: 20,
+                                        sm: 22,
+                                        md: 24,
                                       },
                                       p: "2px",
                                       borderRadius: "50%",
@@ -611,19 +619,19 @@ export default function HomeSlider() {
                             alignItems: "center",
                             minWidth: 0,
                             height: {
-                              xs: 25,
-                              sm: 28,
-                              md: 31,
+                              xs: 28,
+                              sm: 31,
+                              md: 34,
                             },
                             mt: 0.8,
-                            px: { xs: 0.8, sm: 1, md: 1.2 },
+                            px: { xs: 1, sm: 1.2, md: 1.4 },
                             borderRadius: "2px",
                             bgcolor: "#EEEDEC",
                             color: "#382D2A",
                             fontSize: {
-                              xs: 7,
-                              sm: 8,
-                              md: 9,
+                              xs: 9,
+                              sm: 10,
+                              md: 11,
                             },
                             fontWeight: 600,
                             letterSpacing: "0.04em",
@@ -642,9 +650,9 @@ export default function HomeSlider() {
                             component="span"
                             sx={{
                               fontSize: {
-                                xs: 9,
-                                sm: 10,
-                                md: 11,
+                                xs: 10,
+                                sm: 11,
+                                md: 12,
                               },
                               fontWeight: 600,
                               letterSpacing: 0,
