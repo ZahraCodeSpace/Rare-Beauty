@@ -46,6 +46,19 @@ const PRODUCTS = [
         image:
           "https://res.cloudinary.com/p9tvsild/image/upload/v1796489398/Maple-Lip-Stains-Main.jpg",
       },
+{
+  name: "Plum",
+  color: "#703B59",
+  image:
+    "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FPlump-Lip-Stains-Main.jpg%3Fv%3D1769028842%26width%3D2000",
+},
+{
+  name: "Mocha",
+  color: "#79503F",
+  image:
+    "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto:best,w_2000,c_limit/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FMocha-Lip-Stains-Main.jpg%3Fv%3D1769028828%26width%3D2000",
+},
+
     ],
   },
   {

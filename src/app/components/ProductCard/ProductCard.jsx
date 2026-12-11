@@ -376,17 +376,19 @@ export default function ProductCard({ product }) {
           </Typography>
         </Box>
 
-        {/* COLOR SWATCHES */}
+        {/* SMALLER COLOR SWATCHES FOR ALL PRODUCTS */}
 
         <Box
           sx={{
-            minHeight: 42,
+            minHeight: 36,
             display: "grid",
-            gridTemplateColumns: "repeat(4, 34px)",
+            gridTemplateColumns: "repeat(auto-fit, 28px)",
             alignContent: "center",
             justifyContent: "start",
-            columnGap: { xs: "4px", md: "6px" },
+            columnGap: "2px",
             rowGap: "2px",
+            width: "100%",
+            minWidth: 0,
           }}
         >
           {colors.map((color, index) => {
@@ -407,8 +409,8 @@ export default function ProductCard({ product }) {
                 }}
                 sx={{
                   appearance: "none",
-                  width: 34,
-                  height: 34,
+                  width: 28,
+                  height: 28,
                   p: 0,
                   flexShrink: 0,
                   display: "flex",
@@ -437,13 +439,13 @@ export default function ProductCard({ product }) {
                   component="span"
                   sx={{
                     display: "block",
-                    width: { xs: 23, md: 24 },
-                    height: { xs: 23, md: 24 },
+                    width: 20,
+                    height: 20,
                     flexShrink: 0,
                     borderRadius: "50%",
                     bgcolor: getSwatchColor(color, index),
                     border: isSelected
-                      ? "2px solid #FFFFFF"
+                      ? "1.5px solid #FFFFFF"
                       : "1px solid rgba(50, 35, 30, 0.18)",
                     boxShadow: isSelected
                       ? "0 0 0 1.5px #765357, 0 2px 5px rgba(0,0,0,0.12)"

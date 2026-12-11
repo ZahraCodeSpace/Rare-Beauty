@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -238,6 +239,7 @@ function getMediaItems(product, variants, selectedVariantName) {
     })),
   ];
 }
+
 // ==========================================
 // GET INCLUDED ITEMS
 // ==========================================
@@ -816,9 +818,7 @@ export default function ProductDetails({
           },
         }}
       >
-        {/* ========================================
-            PRODUCT INFORMATION
-        ======================================== */}
+        {/* PRODUCT INFORMATION */}
 
         <Box
           sx={{
@@ -892,8 +892,6 @@ export default function ProductDetails({
                     }}
                   />
 
-                  {/* PLAY / PAUSE */}
-
                   <IconButton
                     aria-label={
                       isVideoPlaying
@@ -922,8 +920,6 @@ export default function ProductDetails({
                       <PlayArrowRoundedIcon sx={{ fontSize: 25 }} />
                     )}
                   </IconButton>
-
-                  {/* MUTE / UNMUTE */}
 
                   <IconButton
                     aria-label={
@@ -1137,8 +1133,6 @@ export default function ProductDetails({
               },
             }}
           >
-            {/* PRODUCT BADGE */}
-
             {badge && (
               <Box
                 sx={{
@@ -1164,8 +1158,6 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* PRODUCT NAME */}
-
             <Typography
               component="h1"
               sx={{
@@ -1183,8 +1175,6 @@ export default function ProductDetails({
             >
               {product.name}
             </Typography>
-
-            {/* RATING AND REVIEWS */}
 
             {(hasRating || reviewCount !== null) && (
               <Box
@@ -1236,8 +1226,6 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* BENEFITS */}
-
             {benefits.length > 0 && (
               <Box
                 sx={{
@@ -1265,8 +1253,6 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* DESCRIPTION */}
-
             <Typography
               sx={{
                 fontSize: 14,
@@ -1277,8 +1263,6 @@ export default function ProductDetails({
             >
               {description}
             </Typography>
-
-            {/* INCLUDED ITEMS */}
 
             {included.length > 0 && (
               <Box sx={{ mb: 2 }}>
@@ -1315,8 +1299,6 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* SIZE */}
-
             {(product.size || product.volume) && (
               <Typography
                 sx={{
@@ -1328,8 +1310,6 @@ export default function ProductDetails({
                 {product.size || product.volume}
               </Typography>
             )}
-
-            {/* LOYALTY POINTS */}
 
             {points != null && (
               <Box
@@ -1394,18 +1374,40 @@ export default function ProductDetails({
                   {selectedVariant}
                 </Typography>
 
+                {/* فقط چیدمان دسکتاپ تغییر کرده است */}
+
                 <Box
                   sx={{
                     display: "flex",
-                    flexWrap: "wrap",
-                    gap: 1.5,
+                    flexWrap: {
+                      xs: "wrap",
+                      md: "nowrap",
+                    },
+                    gap: {
+                      xs: 1.5,
+                      md: 0.5,
+                    },
+                    width: "100%",
+                    minWidth: 0,
+                    alignItems: "flex-start",
                   }}
                 >
                   {variants.map((variant) => (
                     <Box
                       key={variant.name}
                       sx={{
-                        width: 60,
+                        width: {
+                          xs: 60,
+                          md: 50,
+                        },
+                        minWidth: {
+                          xs: 60,
+                          md: 50,
+                        },
+                        flex: {
+                          xs: "0 0 60px",
+                          md: "0 0 50px",
+                        },
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
@@ -1463,6 +1465,7 @@ export default function ProductDetails({
                           fontSize: 10,
                           color: COLORS.muted,
                           textAlign: "center",
+                          whiteSpace: "nowrap",
                         }}
                       >
                         {variant.name}
@@ -1473,16 +1476,12 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* PRICE DIVIDER */}
-
             <Box
               sx={{
                 borderTop: "1px solid #E5E2DE",
                 mb: 2,
               }}
             />
-
-            {/* PRICE */}
 
             <Box
               sx={{
@@ -1513,8 +1512,6 @@ export default function ProductDetails({
               )}
             </Box>
 
-            {/* QUANTITY AND ADD TO BAG */}
-
             <Box
               sx={{
                 display: "grid",
@@ -1524,8 +1521,6 @@ export default function ProductDetails({
                 mb: 2,
               }}
             >
-              {/* QUANTITY */}
-
               <Box
                 sx={{
                   height: 48,
@@ -1564,8 +1559,6 @@ export default function ProductDetails({
                   <AddRoundedIcon sx={{ fontSize: 16 }} />
                 </IconButton>
               </Box>
-
-              {/* ADD TO BAG */}
 
               <Button
                 disableElevation
@@ -1614,8 +1607,6 @@ export default function ProductDetails({
               </Button>
             </Box>
 
-            {/* BAG MESSAGE */}
-
             {bagMessage && (
               <Typography
                 sx={{
@@ -1630,9 +1621,7 @@ export default function ProductDetails({
           </Box>
         </Box>
 
-        {/* ========================================
-            HOW TO USE
-        ======================================== */}
+        {/* HOW TO USE */}
 
         <Box
           sx={{
@@ -1667,8 +1656,6 @@ export default function ProductDetails({
             },
           }}
         >
-          {/* FIRST BOX: IMAGE FROM API */}
-
           <Box
             sx={{
               width: "100%",
@@ -1700,8 +1687,6 @@ export default function ProductDetails({
               />
             )}
           </Box>
-
-          {/* SECOND BOX: VIDEO FROM API */}
 
           <Box
             sx={{
@@ -1746,8 +1731,6 @@ export default function ProductDetails({
                   }}
                 />
 
-                {/* PLAY / PAUSE */}
-
                 <IconButton
                   aria-label={
                     isHowToUseVideoPlaying
@@ -1776,8 +1759,6 @@ export default function ProductDetails({
                     <PlayArrowRoundedIcon sx={{ fontSize: 25 }} />
                   )}
                 </IconButton>
-
-                {/* MUTE / UNMUTE */}
 
                 <IconButton
                   aria-label={
@@ -1810,8 +1791,6 @@ export default function ProductDetails({
               </>
             )}
           </Box>
-
-          {/* THIRD BOX: TEXT FROM API */}
 
           <Box
             sx={{
@@ -1924,9 +1903,7 @@ export default function ProductDetails({
           </Box>
         </Box>
 
-        {/* ========================================
-            KEY INGREDIENTS
-        ======================================== */}
+        {/* KEY INGREDIENTS */}
 
         {(keyIngredientsImage || keyIngredients.length > 0) && (
           <Box
@@ -1956,8 +1933,6 @@ export default function ProductDetails({
               },
             }}
           >
-            {/* LEFT: IMAGE FROM API */}
-
             {keyIngredientsImage && (
               <Box
                 sx={{
@@ -1989,8 +1964,6 @@ export default function ProductDetails({
                 />
               </Box>
             )}
-
-            {/* RIGHT: KEY INGREDIENTS ACCORDION */}
 
             <Box
               sx={{
@@ -2055,8 +2028,6 @@ export default function ProductDetails({
                       borderBottom: "1px solid #D8D3CE",
                     }}
                   >
-                    {/* ACCORDION BUTTON */}
-
                     <Box
                       component="button"
                       type="button"
@@ -2140,8 +2111,6 @@ export default function ProductDetails({
                         </motion.span>
                       </Box>
                     </Box>
-
-                    {/* ACCORDION CONTENT */}
 
                     <AnimatePresence initial={false}>
                       {isExpanded && ingredient.description && (
