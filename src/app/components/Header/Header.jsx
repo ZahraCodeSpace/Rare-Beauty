@@ -92,7 +92,7 @@ const ingredientLinks = [
 ];
 
 const otherMenuItems = [
-  { title: "Blog", href: "/rare-impact" },
+  { title: "Blog", href: "/blogs/blog" },
 ];
 
 const menuLinkSx = {
