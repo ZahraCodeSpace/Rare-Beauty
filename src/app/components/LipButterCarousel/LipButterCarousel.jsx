@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +8,8 @@ import {
   Button,
   IconButton,
 } from "@mui/material";
+
+import ShadeCarouselSkeleton from "../Skeletons/ShadeCarouselSkeleton";
 
 const API_URL =
   "https://6b14132bfcefbeb981f43a38.mockapi.io/products";
@@ -73,6 +74,8 @@ export default function LipButterCarousel() {
   const startX = useRef(0);
   const dragOffsetRef = useRef(0);
 
+  const [loading, setLoading] = useState(true);
+
   const [product, setProduct] = useState({
     id: "4",
     name: "Lip Butter Balm",
@@ -92,13 +95,18 @@ export default function LipButterCarousel() {
   const variants = product.variants;
   const variantCount = variants.length;
 
-  const activeIndex = ((position % variantCount) + variantCount) % variantCount;
+  const activeIndex =
+    ((position % variantCount) + variantCount) % variantCount;
+
   const activeVariant = variants[activeIndex] || variants[0];
 
   const productUrl = (shade) =>
     `/products/${product.id}?shade=${encodeURIComponent(shade)}`;
 
+  // ==========================================
   // دریافت اطلاعات محصول از MockAPI
+  // ==========================================
+
   useEffect(() => {
     let mounted = true;
 
@@ -114,6 +122,10 @@ export default function LipButterCarousel() {
 
         const products = await response.json();
 
+        if (!Array.isArray(products)) {
+          throw new Error("Invalid products response");
+        }
+
         const item = products.find(
           (product) => String(product.id) === "4"
         );
@@ -124,26 +136,28 @@ export default function LipButterCarousel() {
           Array.isArray(item.variants) &&
           item.variants.length > 0
         ) {
-          // Mocha Bonbon فقط از همین اسلایدر حذف می‌شود.
-          // اطلاعات آن در MockAPI و سایر بخش‌های سایت باقی می‌ماند.
           const sliderVariants = item.variants.filter(
             (variant) =>
               variant.name?.trim().toLowerCase() !== "mocha bonbon"
           );
 
-          if (sliderVariants.length === 0) return;
+          if (sliderVariants.length > 0) {
+            setProduct({
+              id: item.id,
+              name: item.name || "Lip Butter Balm",
+              price: item.price || 24,
+              variants: sliderVariants,
+            });
 
-          setProduct({
-            id: item.id,
-            name: item.name || "Lip Butter Balm",
-            price: item.price || 24,
-            variants: sliderVariants,
-          });
-
-          setPosition(sliderVariants.length * CENTER_COPY);
+            setPosition(sliderVariants.length * CENTER_COPY);
+          }
         }
       } catch (error) {
         console.error("Lip Butter Carousel:", error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -154,8 +168,13 @@ export default function LipButterCarousel() {
     };
   }, []);
 
+  // ==========================================
   // اندازه‌گیری عرض اسلایدر
+  // ==========================================
+
   useEffect(() => {
+    if (loading) return;
+
     const measure = () => {
       if (viewportRef.current) {
         setViewportWidth(
@@ -173,9 +192,8 @@ export default function LipButterCarousel() {
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [loading]);
 
-  // پنج محصول در دسکتاپ و سه محصول در موبایل
   const visibleCount = viewportWidth >= 1000 ? 5 : 3;
 
   const slideWidth =
@@ -183,7 +201,10 @@ export default function LipButterCarousel() {
       ? viewportWidth / visibleCount
       : 120;
 
-  // تکرار پنج رنگ برای حرکت بی‌انتها
+  // ==========================================
+  // تکرار رنگ‌ها برای حرکت بی‌انتها
+  // ==========================================
+
   const sliderItems = Array.from(
     { length: COPY_COUNT },
     (_, copyIndex) =>
@@ -195,20 +216,25 @@ export default function LipButterCarousel() {
       }))
   ).flat();
 
-  // موقعیت افقی اسلایدر
   const translateX =
     viewportWidth / 2 -
     (position + 0.5) * slideWidth +
     dragOffset;
 
+  // ==========================================
   // حرکت با فلش‌ها
+  // ==========================================
+
   const moveSlider = (direction) => {
     if (isDragging.current) return;
 
     setPosition((current) => current + direction);
   };
 
-  // حلقه‌ای کردن اسلایدر بعد از پایان حرکت
+  // ==========================================
+  // حلقه‌ای کردن اسلایدر
+  // ==========================================
+
   const handleTransitionEnd = (event) => {
     if (
       event.target !== trackRef.current ||
@@ -220,24 +246,35 @@ export default function LipButterCarousel() {
     const minPosition = variantCount * CENTER_COPY;
     const maxPosition = variantCount * (CENTER_COPY + 1);
 
-    if (position < minPosition) {
-      setTeleporting(true);
-      setPosition(position + variantCount);
+    setPosition((current) => {
+      if (current < minPosition) {
+        setTeleporting(true);
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => setTeleporting(false));
-      });
-    } else if (position >= maxPosition) {
-      setTeleporting(true);
-      setPosition(position - variantCount);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setTeleporting(false));
+        });
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => setTeleporting(false));
-      });
-    }
+        return current + variantCount;
+      }
+
+      if (current >= maxPosition) {
+        setTeleporting(true);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setTeleporting(false));
+        });
+
+        return current - variantCount;
+      }
+
+      return current;
+    });
   };
 
-  // شروع کشیدن با موس یا لمس
+  // ==========================================
+  // شروع کشیدن
+  // ==========================================
+
   const handlePointerDown = (event) => {
     if (event.target.closest("button")) return;
 
@@ -256,7 +293,10 @@ export default function LipButterCarousel() {
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
+  // ==========================================
   // حرکت موس یا انگشت
+  // ==========================================
+
   const handlePointerMove = (event) => {
     if (!isDragging.current) return;
 
@@ -270,7 +310,10 @@ export default function LipButterCarousel() {
     }
   };
 
+  // ==========================================
   // پایان کشیدن
+  // ==========================================
+
   const handlePointerUp = () => {
     if (!isDragging.current) return;
 
@@ -301,7 +344,10 @@ export default function LipButterCarousel() {
     dragOffsetRef.current = 0;
   };
 
-  // جلوگیری از کلیک ناخواسته پس از کشیدن
+  // ==========================================
+  // جلوگیری از کلیک پس از کشیدن
+  // ==========================================
+
   const handleClickCapture = (event) => {
     if (dragged.current) {
       event.preventDefault();
@@ -309,6 +355,22 @@ export default function LipButterCarousel() {
       dragged.current = false;
     }
   };
+
+  // ==========================================
+  // LOADING SKELETON
+  // ==========================================
+
+  if (loading) {
+    return (
+      <ShadeCarouselSkeleton
+        backgroundColor="#EFA6B8"
+      />
+    );
+  }
+
+  // ==========================================
+  // RENDER
+  // ==========================================
 
   return (
     <Box
@@ -333,6 +395,7 @@ export default function LipButterCarousel() {
       }}
     >
       {/* عنوان */}
+
       <Typography
         component="h2"
         sx={{
@@ -352,6 +415,7 @@ export default function LipButterCarousel() {
       </Typography>
 
       {/* اسلایدر */}
+
       <Box
         ref={viewportRef}
         onPointerDown={handlePointerDown}
@@ -375,6 +439,7 @@ export default function LipButterCarousel() {
         }}
       >
         {/* فلش چپ */}
+
         <IconButton
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
@@ -400,6 +465,7 @@ export default function LipButterCarousel() {
         </IconButton>
 
         {/* ردیف محصولات */}
+
         <Box
           ref={trackRef}
           onTransitionEnd={handleTransitionEnd}
@@ -503,6 +569,7 @@ export default function LipButterCarousel() {
         </Box>
 
         {/* فلش راست */}
+
         <IconButton
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
@@ -529,6 +596,7 @@ export default function LipButterCarousel() {
       </Box>
 
       {/* اطلاعات محصول */}
+
       <Box
         sx={{
           width: "100%",
@@ -573,6 +641,7 @@ export default function LipButterCarousel() {
         </Typography>
 
         {/* ADD TO BAG */}
+
         <Button
           component={Link}
           href={productUrl(activeVariant?.name || "Pink Sugar")}
@@ -603,6 +672,7 @@ export default function LipButterCarousel() {
         </Button>
 
         {/* LEARN MORE */}
+
         <Button
           component={Link}
           href={productUrl(activeVariant?.name || "Pink Sugar")}

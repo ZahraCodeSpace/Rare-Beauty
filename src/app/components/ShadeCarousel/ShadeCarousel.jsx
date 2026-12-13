@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +8,8 @@ import {
   Button,
   IconButton,
 } from "@mui/material";
+
+import ShadeCarouselSkeleton from "../Skeletons/ShadeCarouselSkeleton";
 
 const API_URL =
   "https://6b14132bfcefbeb981f43a38.mockapi.io/products";
@@ -74,6 +75,8 @@ export default function ShadeCarousel() {
   const startX = useRef(0);
   const dragOffsetRef = useRef(0);
 
+  const [loading, setLoading] = useState(true);
+
   const [product, setProduct] = useState({
     id: "15",
     name: "Flushed Lip Stain",
@@ -99,6 +102,10 @@ export default function ShadeCarousel() {
   const productUrl = (shade) =>
     `/products/${product.id}?shade=${encodeURIComponent(shade)}`;
 
+  // ==========================================
+  // LOAD PRODUCT FROM API
+  // ==========================================
+
   useEffect(() => {
     let mounted = true;
 
@@ -113,6 +120,10 @@ export default function ShadeCarousel() {
         }
 
         const products = await response.json();
+
+        if (!Array.isArray(products)) {
+          throw new Error("Invalid products response");
+        }
 
         const item = products.find(
           (product) => String(product.id) === "15"
@@ -144,6 +155,10 @@ export default function ShadeCarousel() {
         }
       } catch (error) {
         console.error("Shade carousel:", error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -154,7 +169,13 @@ export default function ShadeCarousel() {
     };
   }, []);
 
+  // ==========================================
+  // MEASURE SLIDER VIEWPORT
+  // ==========================================
+
   useEffect(() => {
+    if (loading) return;
+
     const measure = () => {
       if (viewportRef.current) {
         setViewportWidth(
@@ -172,7 +193,7 @@ export default function ShadeCarousel() {
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [loading]);
 
   const visibleCount = viewportWidth >= 1000 ? 5 : 3;
 
@@ -197,11 +218,19 @@ export default function ShadeCarousel() {
     (position + 0.5) * slideWidth +
     dragOffset;
 
+  // ==========================================
+  // MOVE SLIDER
+  // ==========================================
+
   const moveSlider = (direction) => {
     if (isDragging.current) return;
 
     setPosition((current) => current + direction);
   };
+
+  // ==========================================
+  // INFINITE SLIDER TRANSITION
+  // ==========================================
 
   const handleTransitionEnd = (event) => {
     if (
@@ -238,6 +267,10 @@ export default function ShadeCarousel() {
       return current;
     });
   };
+
+  // ==========================================
+  // POINTER DRAG
+  // ==========================================
 
   const handlePointerDown = (event) => {
     if (event.target.closest("button")) return;
@@ -308,6 +341,18 @@ export default function ShadeCarousel() {
       dragged.current = false;
     }
   };
+
+  // ==========================================
+  // LOADING SKELETON
+  // ==========================================
+
+  if (loading) {
+    return <ShadeCarouselSkeleton />;
+  }
+
+  // ==========================================
+  // RENDER
+  // ==========================================
 
   return (
     <Box

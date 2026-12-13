@@ -1,9 +1,7 @@
-
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-
 import {
   Box,
   Typography,
@@ -21,6 +19,8 @@ import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import VolumeOffRoundedIcon from "@mui/icons-material/VolumeOffRounded";
 import KeyboardArrowUpRoundedIcon from "@mui/icons-material/KeyboardArrowUpRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
+
+import YouMayAlsoLike from "../../components/YouMayAlsoLike/YouMayAlsoLike";
 
 const FONT = '"Jost", "Futura PT", "Century Gothic", sans-serif';
 
@@ -1340,9 +1340,7 @@ export default function ProductDetails({
               </Box>
             )}
 
-            {/* ========================================
-                SELECT SHADE
-            ======================================== */}
+            {/* SELECT SHADE */}
 
             {variants.length > 0 && (
               <Box sx={{ mb: 2.5 }}>
@@ -1373,8 +1371,6 @@ export default function ProductDetails({
                 >
                   {selectedVariant}
                 </Typography>
-
-                {/* فقط چیدمان دسکتاپ تغییر کرده است */}
 
                 <Box
                   sx={{
@@ -2186,6 +2182,10 @@ export default function ProductDetails({
             </Box>
           </Box>
         )}
+
+        {/* YOU MAY ALSO LIKE */}
+
+        <YouMayAlsoLike productId={product.id} />
       </Box>
     </div>
   );
