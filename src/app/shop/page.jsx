@@ -1,717 +1,362 @@
 
-import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Box, Container, Typography } from "@mui/material";
 
-import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Divider,
-} from "@mui/material";
+import ProductCard from "../components/ProductCard/ProductCard";
+import ScrollReveal from "../components/ScrollReveal";
 
-const IMAGES = {
-  ocean:
-    "https://summerfridays.com/cdn/shop/files/AboutUs-Header.jpg?v=1729285459&width=768",
-
-  founders:
-    "https://summerfridays.com/cdn/shop/files/Hero-MandL-About_Us.jpg?v=1794867545&width=1000",
-
-  brand:
-    "https://summerfridays.com/cdn/shop/files/Banner-AboutUs-V2.jpg?v=1794867688&width=768",
-
-  valuesOne:
-    "https://summerfridays.com/cdn/shop/files/Values-AboutUs-1.jpg?v=1794867685&width=500",
-
-  valuesTwo:
-    "https://summerfridays.com/cdn/shop/files/blushes-about-us-carroussel.jpg?v=1757368809&width=500",
-
-  valuesThree:
-    "https://summerfridays.com/cdn/shop/files/HP_Holiday_Social_Feed_7.jpg?v=1763761641&width=500",
-};
-
-const mainColor = "#6F0936";
-
-const fontDisplay = "var(--font-bodoni), Georgia, serif";
-
-const fontBody = '"Helvetica Neue", Arial, sans-serif';
-
-const OTHER_PAGES = {
-  sustainability: {
-    eyebrow: "OUR APPROACH",
-    title: "Sustainability",
-    description:
-      "Making thoughtful choices starts with understanding the materials, packaging and everyday decisions behind the products we use.",
-    sections: [
-      {
-        title: "Thoughtful Choices",
-        text: "We believe customers should have clear information about the products and packaging they choose.",
-      },
-      {
-        title: "Packaging Awareness",
-        text: "Check packaging materials and recycling symbols to understand how each component should be handled.",
-      },
-      {
-        title: "Small Everyday Steps",
-        text: "Being mindful of what we use and how we dispose of it is a simple way to build more thoughtful routines.",
-      },
-    ],
-  },
-
-  "recycling-program": {
-    eyebrow: "TAKE CARE",
-    title: "Recycle With Us",
-    description:
-      "A little attention to packaging can help make everyday beauty routines more thoughtful.",
-    sections: [
-      {
-        title: "Check the Materials",
-        text: "Look at the material and recycling symbols on each packaging component before sorting it.",
-      },
-      {
-        title: "Follow Local Guidelines",
-        text: "Recycling rules vary depending on your location. Check your local recycling instructions for the correct way to dispose of each material.",
-      },
-      {
-        title: "Make Informed Choices",
-        text: "Separate packaging components when necessary and follow the instructions provided by your local recycling service.",
-      },
-    ],
-  },
-};
-
-const values = [
-  {
-    number: "01",
-    title: "Sensorial & Intuitive",
-    subtitle: "Beauty that feels effortless.",
-    description:
-      "We love thoughtful textures, comfortable formulas and easy-to-use products. Every detail should make your daily routine feel simple and enjoyable.",
-    image: IMAGES.valuesOne,
-    imagePosition: "center",
-  },
-  {
-    number: "02",
-    title: "That Summer Feeling",
-    subtitle: "Warm. Effortless. Connected.",
-    description:
-      "Beauty is also about how a moment makes you feel. Our inspiration comes from the warmth, optimism and relaxed feeling of a perfect summer day.",
-    image: IMAGES.valuesTwo,
-    imagePosition: "center",
-  },
-  {
-    number: "03",
-    title: "Effortlessly Effective",
-    subtitle: "Easy everyday essentials.",
-    description:
-      "We believe a good routine does not need to be complicated. Our philosophy is centered on useful essentials that fit naturally into everyday life.",
-    image: IMAGES.valuesThree,
-    imagePosition: "center",
-  },
+const API_URLS = [
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products",
+  "https://6b14132bfcefbeb981f43a38.mockapi.io/products-extra",
 ];
 
-const editorialSx = {
-  color: "#75666A",
-  fontFamily: fontBody,
-  fontSize: { xs: 14, md: 15 },
-  lineHeight: { xs: 1.9, md: 2 },
-  letterSpacing: "0.005em",
+export const dynamic = "force-dynamic";
+
+const BENEFIT_LABELS = {
+  hydrating: "Hydrating",
+  moisturizing: "Moisturizing",
+  brightening: "Brightening",
+  soothing: "Soothing",
 };
 
-const sectionHeadingSx = {
-  color: "#392D31",
-  fontFamily: fontDisplay,
-  fontSize: { xs: 30, md: 43 },
-  fontWeight: 400,
-  lineHeight: 1.2,
+const INGREDIENT_LABELS = {
+  "hyaluronic-acid": "Hyaluronic Acid",
+  niacinamide: "Niacinamide",
+  "tiger-grass": "Tiger Grass",
+  "vitamin-c": "Vitamin C",
 };
 
-function Eyebrow({ children }) {
-  return (
-    <Typography
-      sx={{
-        color: "#9B6680",
-        fontFamily: fontBody,
-        fontSize: 10,
-        fontWeight: 600,
-        letterSpacing: "0.2em",
-        textTransform: "uppercase",
-      }}
-    >
-      {children}
-    </Typography>
+function normalize(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ");
+}
+
+function parseValue(value) {
+  if (typeof value !== "string") return value;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function collectText(value, result = []) {
+  const parsed = parseValue(value);
+
+  if (typeof parsed === "string" || typeof parsed === "number") {
+    const text = String(parsed).trim();
+
+    if (
+      text &&
+      normalize(text) !== "full ingredient list"
+    ) {
+      result.push(text);
+    }
+
+    return result;
+  }
+
+  if (Array.isArray(parsed)) {
+    parsed.forEach((item) => collectText(item, result));
+    return result;
+  }
+
+  if (parsed && typeof parsed === "object") {
+    Object.entries(parsed).forEach(([key, item]) => {
+      if (normalize(key) !== "full ingredient list") {
+        collectText(item, result);
+      }
+    });
+  }
+
+  return result;
+}
+
+function matchesBenefit(product, benefit) {
+  if (!benefit) return true;
+
+  const productBenefits = collectText(product.benefits);
+
+  return productBenefits.some(
+    (item) => normalize(item) === normalize(benefit)
   );
 }
 
-function AboutPage() {
+function matchesIngredient(product, ingredient) {
+  if (!ingredient) return true;
+
+  const ingredients = collectText(product.keyIngredients);
+
+  return ingredients.some((item) =>
+    normalize(item).includes(normalize(ingredient))
+  );
+}
+
+function getPrice(product) {
+  const value = Number(
+    String(product.price ?? "").replace(/[^0-9.]/g, "")
+  );
+
+  return Number.isFinite(value) ? value : 0;
+}
+
+async function fetchProducts(url) {
+  const response = await fetch(url, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Products API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid products API response.");
+  }
+
+  return data;
+}
+
+export default async function ShopPage({ searchParams }) {
+  const params = await searchParams;
+
+  const benefit = params?.benefit
+    ? normalize(params.benefit)
+    : "";
+
+  const ingredient = params?.ingredient
+    ? normalize(params.ingredient)
+    : "";
+
+  const rawMaxPrice = params?.maxPrice;
+  const parsedMaxPrice =
+    rawMaxPrice !== undefined && rawMaxPrice !== ""
+      ? Number(rawMaxPrice)
+      : null;
+
+  const maxPrice =
+    parsedMaxPrice !== null &&
+    Number.isFinite(parsedMaxPrice) &&
+    parsedMaxPrice >= 0
+      ? parsedMaxPrice
+      : null;
+
+  const results = await Promise.allSettled(
+    API_URLS.map((url) => fetchProducts(url))
+  );
+
+  const products = results
+    .filter((result) => result.status === "fulfilled")
+    .flatMap((result) => result.value)
+    .sort((a, b) => Number(a.id) - Number(b.id));
+
+  const allApisFailed = results.every(
+    (result) => result.status === "rejected"
+  );
+
+  let filteredProducts = products;
+
+  if (benefit) {
+    filteredProducts = filteredProducts.filter((product) =>
+      matchesBenefit(product, benefit)
+    );
+  }
+
+  if (ingredient) {
+    filteredProducts = filteredProducts.filter((product) =>
+      matchesIngredient(product, ingredient)
+    );
+  }
+
+  if (maxPrice !== null) {
+    filteredProducts = filteredProducts.filter(
+      (product) => getPrice(product) <= maxPrice
+    );
+  }
+
+  let pageTitle = "Shop All";
+  let pageDescription =
+    "Discover your everyday skincare and makeup essentials.";
+
+  if (maxPrice !== null) {
+    pageTitle = `Gifts Under $${maxPrice}`;
+    pageDescription =
+      "Thoughtful little luxuries, made for gifting.";
+  } else if (benefit) {
+    pageTitle =
+      BENEFIT_LABELS[benefit.replace(/\s+/g, "-")] ||
+      benefit.replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+    pageDescription =
+      `Discover products selected for ${pageTitle.toLowerCase()}.`;
+  } else if (ingredient) {
+    pageTitle =
+      INGREDIENT_LABELS[ingredient.replace(/\s+/g, "-")] ||
+      ingredient.replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+    pageDescription =
+      `Explore products featuring ${pageTitle}.`;
+  }
+
   return (
     <Box
-      component="main"
       sx={{
-        bgcolor: "#fffdfb",
-        color: "#392D31",
-        overflow: "hidden",
+        minHeight: "70vh",
+        bgcolor: "#fff",
+        pt: { xs: 5, md: 8 },
+        pb: { xs: 8, md: 12 },
       }}
     >
-      {/* Ocean Hero */}
-      <Box
-        sx={{
-          position: "relative",
-          width: "100%",
-          height: { xs: 190, sm: 260, md: 350 },
-          overflow: "hidden",
-          bgcolor: "#D7E8ED",
-        }}
-      >
-        <Box
-          component="img"
-          src={IMAGES.ocean}
-          alt="Calm ocean and summer sky"
-          sx={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "center",
-            display: "block",
-          }}
-        />
-      </Box>
+      <Container maxWidth="xl">
+        {/* PAGE HEADING */}
 
-      {/* Page Intro */}
-      <Container maxWidth="md">
         <Box
           sx={{
             textAlign: "center",
-            py: { xs: 7, md: 10 },
-            maxWidth: 790,
-            mx: "auto",
+            mb: { xs: 4, md: 6 },
           }}
         >
-          <Eyebrow>THE BRAND</Eyebrow>
+          <Typography
+            sx={{
+              fontSize: 10,
+              letterSpacing: "0.2em",
+              fontWeight: 700,
+              color: "#A17D75",
+              mb: 1.5,
+            }}
+          >
+            SUMMER FRIDAYS
+          </Typography>
 
           <Typography
             component="h1"
             sx={{
-              ...sectionHeadingSx,
-              fontSize: { xs: 48, sm: 62, md: 76 },
+              fontFamily: "var(--font-geist-sans), Arial, sans-serif",
+              fontSize: {
+                xs: 30,
+                sm: 38,
+                md: 46,
+              },
+              fontWeight: 500,
+              color: "#382D2A",
+              letterSpacing: "-0.04em",
+              lineHeight: 1.2,
+            }}
+          >
+            {pageTitle}
+          </Typography>
+
+          <Typography
+            sx={{
+              mt: 1.5,
+              fontSize: { xs: 12, md: 14 },
+              color: "#82736E",
+              lineHeight: 1.8,
+            }}
+          >
+            {pageDescription}
+          </Typography>
+
+          <Typography
+            sx={{
               mt: 2,
-              mb: 3,
+              fontSize: 11,
+              color: "#A18F88",
+              letterSpacing: "0.04em",
             }}
           >
-            Our Story
-          </Typography>
-
-          <Typography sx={editorialSx}>
-            Inspired by the ease of summer and the beauty of everyday
-            rituals, our story is about creating products that make
-            your daily routine something to look forward to.
+            {filteredProducts.length} PRODUCTS
           </Typography>
         </Box>
-      </Container>
 
-      {/* Founders Story */}
-      <Container maxWidth="xl">
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "1fr 1fr",
-            },
-            alignItems: "center",
-            gap: { xs: 4, md: 8, lg: 12 },
-          }}
-        >
+        {/* PRODUCTS */}
+
+        {allApisFailed ? (
           <Box
             sx={{
-              overflow: "hidden",
-              bgcolor: "#F0E7E1",
-            }}
-          >
-            <Box
-              component="img"
-              src={IMAGES.founders}
-              alt="Summer Fridays founders"
-              loading="lazy"
-              sx={{
-                width: "100%",
-                height: { xs: 420, sm: 550, md: 650 },
-                objectFit: "cover",
-                objectPosition: "center",
-                display: "block",
-              }}
-            />
-          </Box>
-
-          <Box
-            sx={{
-              maxWidth: 520,
-              mx: { xs: "auto", md: 0 },
-              px: { xs: 2, md: 0 },
-              py: { xs: 1, md: 4 },
-            }}
-          >
-            <Eyebrow>WHERE IT ALL BEGAN</Eyebrow>
-
-            <Typography
-              component="h2"
-              sx={{
-                ...sectionHeadingSx,
-                mt: 2.5,
-                mb: 3,
-              }}
-            >
-              A Simpler Approach to Beauty
-            </Typography>
-
-            <Typography sx={editorialSx}>
-              Inspired by Southern California, Summer Fridays
-              began with a shared love for skincare and makeup.
-              Two friends imagined a more effortless way to
-              approach everyday beauty.
-            </Typography>
-
-            <Typography sx={{ ...editorialSx, mt: 2.5 }}>
-              Their first creation, Jet Lag Mask, captured the
-              idea of a versatile and easy-to-use skincare
-              essential. Its launch helped shape the philosophy
-              that continues to inspire the brand.
-            </Typography>
-
-            <Typography
-              sx={{
-                mt: 3,
-                color: mainColor,
-                fontFamily: fontDisplay,
-                fontSize: { xs: 25, md: 30 },
-                lineHeight: 1.4,
-              }}
-            >
-              Fewer steps. Thoughtful essentials. Everyday beauty.
-            </Typography>
-          </Box>
-        </Box>
-      </Container>
-
-      {/* Brand Philosophy */}
-      <Box
-        sx={{
-          mt: { xs: 8, md: 13 },
-          bgcolor: "#EAF3F5",
-        }}
-      >
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "1fr 1fr",
-            },
-            minHeight: { md: 490 },
-          }}
-        >
-          <Box
-            sx={{
-              position: "relative",
-              minHeight: { xs: 300, sm: 420, md: 490 },
-              overflow: "hidden",
-            }}
-          >
-            <Box
-              component="img"
-              src={IMAGES.brand}
-              alt="Summer-inspired skincare lifestyle"
-              loading="lazy"
-              sx={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center",
-              }}
-            />
-          </Box>
-
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              px: { xs: 3, sm: 6, lg: 10 },
-              py: { xs: 7, md: 8 },
-            }}
-          >
-            <Box sx={{ maxWidth: 470 }}>
-              <Eyebrow>OUR PHILOSOPHY</Eyebrow>
-
-              <Typography
-                component="h2"
-                sx={{
-                  ...sectionHeadingSx,
-                  mt: 2.5,
-                  mb: 3,
-                }}
-              >
-                Beauty That Fits Your Everyday
-              </Typography>
-
-              <Typography sx={editorialSx}>
-                We take inspiration from the feeling of summer:
-                warm, optimistic, relaxed and full of possibility.
-              </Typography>
-
-              <Typography sx={{ ...editorialSx, mt: 2.5 }}>
-                From skincare and hybrid makeup to fragrance and
-                body care, our vision is to make everyday routines
-                feel intuitive, enjoyable and easy to return to.
-              </Typography>
-
-              <Typography sx={{ ...editorialSx, mt: 2.5 }}>
-                Because a beauty routine should be more than
-                another task. It should be a moment you look
-                forward to.
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
-      </Box>
-
-      {/* Values */}
-      <Container maxWidth="xl">
-        <Box
-          sx={{
-            pt: { xs: 9, md: 13 },
-            pb: { xs: 7, md: 10 },
-          }}
-        >
-          <Box
-            sx={{
+              py: 10,
               textAlign: "center",
-              maxWidth: 600,
-              mx: "auto",
-              mb: { xs: 5, md: 8 },
             }}
           >
-            <Eyebrow>WHAT WE BELIEVE</Eyebrow>
-
             <Typography
-              component="h2"
               sx={{
-                ...sectionHeadingSx,
-                fontSize: { xs: 42, md: 58 },
-                mt: 2,
+                fontSize: 16,
+                color: "#382D2A",
+                mb: 1,
               }}
             >
-              Our Values
+              Something went wrong.
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: 13,
+                color: "#82736E",
+              }}
+            >
+              We couldn't load the products. Please try again later.
             </Typography>
           </Box>
+        ) : filteredProducts.length === 0 ? (
+          <Box
+            sx={{
+              py: 10,
+              textAlign: "center",
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: 18,
+                color: "#382D2A",
+                mb: 1,
+              }}
+            >
+              No products found
+            </Typography>
 
+            <Typography
+              sx={{
+                fontSize: 13,
+                color: "#82736E",
+              }}
+            >
+              Try exploring another collection.
+            </Typography>
+          </Box>
+        ) : (
           <Box
             sx={{
               display: "grid",
               gridTemplateColumns: {
-                xs: "1fr",
-                sm: "repeat(2, minmax(0, 1fr))",
-                lg: "repeat(3, minmax(0, 1fr))",
+                xs: "repeat(2, minmax(0, 1fr))",
+                md: "repeat(3, minmax(0, 1fr))",
+                lg: "repeat(4, minmax(0, 1fr))",
               },
-              gap: { xs: 5, md: 3, lg: 4 },
+              columnGap: { xs: 1.5, sm: 2.5, md: 3 },
+              rowGap: { xs: 4, md: 6 },
+              width: "100%",
             }}
           >
-            {values.map((value) => (
-              <Box key={value.number}>
-                <Box
-                  sx={{
-                    overflow: "hidden",
-                    bgcolor: "#F1E9E7",
-                    mb: 3,
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={value.image}
-                    alt={value.title}
-                    loading="lazy"
-                    sx={{
-                      width: "100%",
-                      height: { xs: 330, md: 390 },
-                      display: "block",
-                      objectFit: "cover",
-                      objectPosition: value.imagePosition,
-                      transition: "transform 0.6s ease",
-
-                      "&:hover": {
-                        transform: "scale(1.025)",
-                      },
-                    }}
-                  />
-                </Box>
-
-                <Eyebrow>VALUE {value.number}</Eyebrow>
-
-                <Typography
-                  component="h3"
-                  sx={{
-                    fontFamily: fontDisplay,
-                    fontWeight: 400,
-                    fontSize: { xs: 27, md: 31 },
-                    color: mainColor,
-                    mt: 1.5,
-                    mb: 1,
-                  }}
-                >
-                  {value.title}
-                </Typography>
-
-                <Typography
-                  sx={{
-                    fontFamily: fontBody,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#9B6680",
-                    letterSpacing: "0.025em",
-                    mb: 1.5,
-                  }}
-                >
-                  {value.subtitle}
-                </Typography>
-
-                <Typography sx={editorialSx}>
-                  {value.description}
-                </Typography>
+            {filteredProducts.map((product) => (
+              <Box
+                key={product.id}
+                sx={{
+                  minWidth: 0,
+                  width: "100%",
+                }}
+              >
+                <ScrollReveal>
+                  <ProductCard product={product} />
+                </ScrollReveal>
               </Box>
             ))}
           </Box>
-        </Box>
-      </Container>
-
-      {/* Press */}
-      <Box
-        sx={{
-          bgcolor: "#F5F0ED",
-          py: { xs: 7, md: 10 },
-        }}
-      >
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: "center" }}>
-            <Eyebrow>IN THE SPOTLIGHT</Eyebrow>
-
-            <Typography
-              component="h2"
-              sx={{
-                ...sectionHeadingSx,
-                mt: 2,
-                mb: 5,
-              }}
-            >
-              Featured in the Press
-            </Typography>
-
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "repeat(3, 1fr)",
-                },
-                gap: 2,
-              }}
-            >
-              {["Byrdie", "Vogue Business", "Forbes"].map(
-                (publication) => (
-                  <Box
-                    key={publication}
-                    sx={{
-                      borderTop: "1px solid #DCCED0",
-                      borderBottom: "1px solid #DCCED0",
-                      py: 3,
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        color: mainColor,
-                        fontFamily: fontDisplay,
-                        fontSize: { xs: 26, md: 33 },
-                      }}
-                    >
-                      {publication}
-                    </Typography>
-                  </Box>
-                )
-              )}
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-
-      {/* Bottom CTA */}
-      <Container maxWidth="md">
-        <Box
-          sx={{
-            textAlign: "center",
-            py: { xs: 8, md: 11 },
-          }}
-        >
-          <Typography
-            sx={{
-              color: mainColor,
-              fontFamily: fontDisplay,
-              fontSize: { xs: 34, md: 48 },
-              mb: 3,
-            }}
-          >
-            Make Everyday Feel Special
-          </Typography>
-
-          <Button
-            component={Link}
-            href="/shop"
-            variant="outlined"
-            sx={{
-              minWidth: 190,
-              minHeight: 46,
-              borderRadius: 0,
-              borderColor: mainColor,
-              color: mainColor,
-              fontFamily: fontBody,
-              fontSize: 11,
-              letterSpacing: "0.13em",
-              fontWeight: 600,
-              "&:hover": {
-                bgcolor: mainColor,
-                color: "#fff",
-                borderColor: mainColor,
-              },
-            }}
-          >
-            EXPLORE SHOP
-          </Button>
-        </Box>
+        )}
       </Container>
     </Box>
   );
-}
-
-function OtherInformationPage({ page }) {
-  return (
-    <Box
-      component="main"
-      sx={{
-        minHeight: "100vh",
-        bgcolor: "#fffdfb",
-        color: "#392D31",
-        py: { xs: 8, md: 13 },
-      }}
-    >
-      <Container maxWidth="md">
-        <Box
-          sx={{
-            textAlign: "center",
-            maxWidth: 760,
-            mx: "auto",
-            mb: { xs: 7, md: 10 },
-          }}
-        >
-          <Eyebrow>{page.eyebrow}</Eyebrow>
-
-          <Typography
-            component="h1"
-            sx={{
-              ...sectionHeadingSx,
-              fontSize: { xs: 48, sm: 60, md: 76 },
-              mt: 2,
-              mb: 3,
-            }}
-          >
-            {page.title}
-          </Typography>
-
-          <Typography sx={editorialSx}>
-            {page.description}
-          </Typography>
-        </Box>
-
-        <Divider sx={{ borderColor: "#EDE4E7", mb: 4 }} />
-
-        {page.sections.map((section, index) => (
-          <Box
-            key={section.title}
-            sx={{
-              py: { xs: 3, md: 4 },
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                md: "200px 1fr",
-              },
-              gap: { xs: 1.5, md: 5 },
-            }}
-          >
-            <Typography
-              sx={{
-                fontFamily: fontDisplay,
-                fontSize: 27,
-                color: mainColor,
-              }}
-            >
-              {section.title}
-            </Typography>
-
-            <Typography sx={editorialSx}>
-              {section.text}
-            </Typography>
-          </Box>
-        ))}
-
-        <Divider sx={{ borderColor: "#EDE4E7", mt: 3 }} />
-
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            mt: 6,
-          }}
-        >
-          <Button
-            component={Link}
-            href="/shop"
-            variant="outlined"
-            sx={{
-              minWidth: 180,
-              minHeight: 46,
-              borderRadius: 0,
-              borderColor: mainColor,
-              color: mainColor,
-              fontFamily: fontBody,
-              fontSize: 11,
-              letterSpacing: "0.12em",
-              fontWeight: 600,
-              "&:hover": {
-                bgcolor: mainColor,
-                color: "#fff",
-                borderColor: mainColor,
-              },
-            }}
-          >
-            EXPLORE SHOP
-          </Button>
-        </Box>
-      </Container>
-    </Box>
-  );
-}
-
-export default async function InformationPage({ params }) {
-  const { slug } = await params;
-
-  if (slug === "about") {
-    return <AboutPage />;
-  }
-
-  const page = OTHER_PAGES[slug];
-
-  if (!page) {
-    notFound();
-  }
-
-  return <OtherInformationPage page={page} />;
 }
