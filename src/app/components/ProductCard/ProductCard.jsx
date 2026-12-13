@@ -376,11 +376,12 @@ export default function ProductCard({ product }) {
           </Typography>
         </Box>
 
-        {/* SMALLER COLOR SWATCHES FOR ALL PRODUCTS */}
+        {/* COLOR SWATCHES */}
 
         <Box
           sx={{
-            minHeight: 36,
+            height: { xs: 60, sm: 60, md: 36 },
+            minHeight: { xs: 60, sm: 60, md: 36 },
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, 28px)",
             alignContent: "center",
@@ -389,6 +390,8 @@ export default function ProductCard({ product }) {
             rowGap: "2px",
             width: "100%",
             minWidth: 0,
+            flexShrink: 0,
+            overflow: "hidden",
           }}
         >
           {colors.map((color, index) => {
