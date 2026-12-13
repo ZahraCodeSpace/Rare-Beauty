@@ -11,17 +11,75 @@ const API_URLS = [
 ];
 
 const COLLECTIONS = {
+  "best-sellers": {
+    eyebrow: "CUSTOMER FAVORITES",
+    title: "Best Sellers",
+    description:
+      "Discover some of our most-loved beauty and skincare essentials.",
+    productIds: ["4", "10", "16", "17"],
+  },
+
+  skincare: {
+    eyebrow: "SKINCARE",
+    title: "Skincare",
+    description:
+      "Everyday essentials to cleanse, exfoliate and hydrate your skin.",
+    productIds: ["6", "7", "8", "10", "11", "21", "22", "23", "24"],
+  },
+
+  makeup: {
+    eyebrow: "HYBRID BEAUTY",
+    title: "Makeup",
+    description:
+      "Discover effortless beauty infused with skincare.",
+    productIds: ["12", "13", "14", "15", "16", "18"],
+  },
+
+  "lip-care": {
+    eyebrow: "LIP ESSENTIALS",
+    title: "Lip Care",
+    description:
+      "Nourishing lip essentials for soft, hydrated lips.",
+    productIds: ["3", "4", "14", "15", "17"],
+  },
+
+  "body-care": {
+    eyebrow: "BODY + SKIN ESSENTIALS",
+    title: "Body Care & Hydration",
+    description:
+      "Discover rich body moisture and complementary skincare essentials.",
+    productIds: ["9", "7", "21", "24"],
+  },
+
+  sets: {
+    eyebrow: "BEAUTY SETS",
+    title: "Sets",
+    description:
+      "Discover your favorite beauty essentials together.",
+    productIds: ["1", "2", "3", "5"],
+  },
+
+  "jet-lag": {
+    eyebrow: "THE JET LAG COLLECTION",
+    title: "Jet Lag Collection",
+    description:
+      "Discover our hydration and skin-soothing essentials.",
+    productIds: ["2", "5", "6", "8", "21", "22"],
+  },
+
   "skincare-hybrid-makeup": {
     eyebrow: "BEST-SELLING",
     title: "Skincare + Hybrid Makeup",
-    description: "Discover your everyday beauty essentials.",
+    description:
+      "Discover your everyday beauty essentials.",
     productIds: ["4", "6", "7", "8", "13", "16", "17", "19"],
   },
 
   "eczema-safe-essentials": {
     eyebrow: "SOOTHING",
     title: "Eczema-Safe Essentials",
-    description: "Explore soothing skincare essentials.",
+    description:
+      "Explore soothing skincare essentials.",
     productIds: ["5", "6", "7", "11", "21", "22", "23", "24"],
   },
 };
@@ -60,7 +118,9 @@ export default async function CollectionPage({ params }) {
       throw new Error("Invalid products response");
     }
 
-    products = productLists.flat();
+    products = productLists
+      .flat()
+      .sort((a, b) => Number(a.id) - Number(b.id));
   } catch (err) {
     console.error("Collection Products Error:", err);
     error = true;
@@ -88,6 +148,7 @@ export default async function CollectionPage({ params }) {
       }}
     >
       <Container maxWidth="xl">
+        {/* Collection Heading */}
         <Box
           sx={{
             display: "flex",
@@ -95,6 +156,7 @@ export default async function CollectionPage({ params }) {
             alignItems: "center",
             py: { xs: 2, md: 2.5 },
             borderBottom: "1px solid #EAE5E1",
+            gap: 2,
           }}
         >
           <Box>
@@ -137,6 +199,7 @@ export default async function CollectionPage({ params }) {
           </Typography>
         </Box>
 
+        {/* Description */}
         <Typography
           sx={{
             fontSize: 13,
@@ -147,6 +210,7 @@ export default async function CollectionPage({ params }) {
           {collection.description}
         </Typography>
 
+        {/* Products */}
         <Box sx={{ pt: { xs: 1.5, md: 2.5 } }}>
           {error ? (
             <Box sx={{ textAlign: "center", py: 8 }}>
