@@ -1,6 +1,9 @@
 import { Geist, Geist_Mono, Bodoni_Moda } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+
 import Header from "./components/Header/Header";
+import Footer from "./components/Footer/Footer";
+import ScrollReset from "./components/ScrollReset";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,8 +35,10 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <AppRouterCacheProvider>
+          <ScrollReset />
           <Header />
           {children}
+          <Footer />
         </AppRouterCacheProvider>
       </body>
     </html>

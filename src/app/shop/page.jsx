@@ -25,6 +25,18 @@ const INGREDIENT_LABELS = {
   "vitamin-c": "Vitamin C",
 };
 
+const CATEGORY_LABELS = {
+  "best-sellers": "Best Sellers",
+  skincare: "Skincare",
+  "lip-care": "Lip Care",
+  makeup: "Makeup",
+};
+
+// Same products displayed in the homepage Best Sellers slider.
+const BEST_SELLER_IDS = new Set([
+  "15", "2", "3", "5", "17", "13", "12", "11", "14",
+]);
+
 function normalize(value) {
   return String(value ?? "")
     .toLowerCase()
@@ -73,6 +85,68 @@ function collectText(value, result = []) {
   }
 
   return result;
+}
+
+function getProductCategory(product) {
+  const declaredCategories = [
+    product.category,
+    product.categories,
+    product.productCategory,
+    product.productType,
+    product.type,
+  ]
+    .flatMap((value) => collectText(value))
+    .map(normalize);
+
+  const declaredText = declaredCategories.join(" ");
+
+  // Use an explicit category when it is clearly defined.
+  if (/\b(lip care|lipcare|lips)\b/.test(declaredText)) {
+    return "lip-care";
+  }
+
+  if (
+    /\b(makeup|cosmetics)\b/.test(declaredText) &&
+    !declaredText.includes("hybrid")
+  ) {
+    return "makeup";
+  }
+
+  if (
+    /\b(skincare|skin care)\b/.test(declaredText) &&
+    !declaredText.includes("hybrid")
+  ) {
+    return "skincare";
+  }
+
+  // Current API records do not consistently expose a category.
+  // Fall back to the product name.
+  const name = normalize(product.name);
+
+  if (
+    /\b(lip|lipstick|lipgloss|lip gloss|lip oil|lip stain)\b/.test(name)
+  ) {
+    return "lip-care";
+  }
+
+  if (
+    /\b(blush|bronzer|skin tint|tint|foundation|concealer|highlighter|mascara|eyeshadow)\b/.test(name)
+  ) {
+    return "makeup";
+  }
+
+  // Remaining products are treated as skincare.
+  return "skincare";
+}
+
+function matchesCategory(product, category) {
+  if (!category) return true;
+
+  if (category === "best-sellers") {
+    return BEST_SELLER_IDS.has(String(product.id));
+  }
+
+  return getProductCategory(product) === category;
 }
 
 function matchesBenefit(product, benefit) {
@@ -124,6 +198,10 @@ async function fetchProducts(url) {
 export default async function ShopPage({ searchParams }) {
   const params = await searchParams;
 
+  const category = params?.category
+    ? normalize(params.category).replace(/\s+/g, "-")
+    : "";
+
   const benefit = params?.benefit
     ? normalize(params.benefit)
     : "";
@@ -133,6 +211,7 @@ export default async function ShopPage({ searchParams }) {
     : "";
 
   const rawMaxPrice = params?.maxPrice;
+
   const parsedMaxPrice =
     rawMaxPrice !== undefined && rawMaxPrice !== ""
       ? Number(rawMaxPrice)
@@ -160,6 +239,12 @@ export default async function ShopPage({ searchParams }) {
 
   let filteredProducts = products;
 
+  if (category && CATEGORY_LABELS[category]) {
+    filteredProducts = filteredProducts.filter((product) =>
+      matchesCategory(product, category)
+    );
+  }
+
   if (benefit) {
     filteredProducts = filteredProducts.filter((product) =>
       matchesBenefit(product, benefit)
@@ -179,8 +264,26 @@ export default async function ShopPage({ searchParams }) {
   }
 
   let pageTitle = "Shop All";
+
   let pageDescription =
     "Discover your everyday skincare and makeup essentials.";
+
+  if (category && CATEGORY_LABELS[category]) {
+    pageTitle = CATEGORY_LABELS[category];
+
+    const descriptions = {
+      "best-sellers":
+        "Discover the products everyone loves.",
+      skincare:
+        "Explore everyday skincare essentials for your routine.",
+      "lip-care":
+        "Find your favorite lip care essentials.",
+      makeup:
+        "Discover complexion and makeup favorites.",
+    };
+
+    pageDescription = descriptions[category];
+  }
 
   if (maxPrice !== null) {
     pageTitle = `Gifts Under $${maxPrice}`;
@@ -229,7 +332,7 @@ export default async function ShopPage({ searchParams }) {
               mb: 1.5,
             }}
           >
-            SUMMER FRIDAYS
+            RARE BEAUTY
           </Typography>
 
           <Typography

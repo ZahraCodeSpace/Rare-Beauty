@@ -24,69 +24,68 @@ const API_URLS = [
   "https://6b14132bfcefbeb981f43a38.mockapi.io/products-extra",
 ];
 
-/* POPULAR SEARCHES */
+const COLORS = {
+  background: "#FFFAF7",
+  burgundy: "#6F0936",
+  text: "#382D2A",
+  muted: "#987C76",
+  line: "#EDE2DE",
+};
 
 const popularSearches = [
   "Lip Butter Balm",
   "Jet Lag Mask",
   "Blush",
-  "Skincare",
+  "Flushed Lip Stain",
 ];
-
-/* CATEGORY IMAGES */
 
 const categories = [
   {
     title: "BEST SELLERS",
-    href: "/collections/best-sellers",
+    href: "/shop?category=best-sellers",
     image:
       "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FMulti-Product-April-26.jpg%3Fv%3D1777582763%26width%3D1000",
   },
   {
     title: "SKINCARE",
-    href: "/collections/skincare",
+    href: "/shop?category=skincare",
     image:
       "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FPDP-Collection-Cover-JL-Serum.jpg%3Fv%3D1729028158",
   },
   {
     title: "LIP CARE",
-    href: "/collections/lip-care",
+    href: "/shop?category=lip-care",
     image:
       "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FLBB-How-To-Use.png%3Fv%3D1747261603%26width%3D750",
   },
   {
     title: "MAKEUP",
-    href: "/collections/makeup",
+    href: "/shop?category=makeup",
     image:
       "https://res.cloudinary.com/p9tvsild/image/fetch/f_auto,q_auto/https%3A%2F%2Fsummerfridays.com%2Fcdn%2Fshop%2Ffiles%2FBlush-Blog-Group.jpg%3Fv%3D1751557495%26width%3D1000",
   },
 ];
 
-/* HELPERS */
-
 function normalize(value) {
   return String(value ?? "")
     .toLowerCase()
-    .replace(/[\s_-]+/g, " ")
+    .replace(/[-_]+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-async function fetchProducts(url) {
-  const response = await fetch(url, {
-    cache: "no-store",
-  });
+// Shared matching rule:
+// search ONLY inside the product name.
+function matchesProductName(productName, query) {
+  const name = normalize(productName);
+  const terms = normalize(query).split(" ").filter(Boolean);
 
-  if (!response.ok) {
-    throw new Error(`API request failed: ${response.status}`);
+  if (!name || terms.length === 0) {
+    return false;
   }
 
-  const data = await response.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error("Invalid products response");
-  }
-
-  return data;
+  return terms.every((term) => name.includes(term));
 }
 
 function getProductImage(product) {
@@ -119,7 +118,23 @@ function getProductPrice(product) {
   }).format(numericPrice);
 }
 
-/* SEARCH PAGE */
+async function fetchProducts(url) {
+  const response = await fetch(url, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid products response");
+  }
+
+  return data;
+}
 
 export default function SearchPage() {
   const router = useRouter();
@@ -129,6 +144,16 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState(false);
 
+  // Receive the query sent from the footer.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+
+    if (initialQuery) {
+      setQuery(initialQuery);
+    }
+  }, []);
+
   const closeSearch = () => {
     if (window.history.length > 1) {
       router.back();
@@ -137,8 +162,7 @@ export default function SearchPage() {
     }
   };
 
-  /* LOCK BACKGROUND SCROLL */
-
+  // Lock background scroll and support Escape.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
 
@@ -158,14 +182,11 @@ export default function SearchPage() {
     };
   }, [router]);
 
-  /* LOAD PRODUCTS FROM BOTH APIS */
-
+  // Load products from both APIs.
   useEffect(() => {
     let isActive = true;
 
     async function loadProducts() {
-      setLoading(true);
-
       try {
         const results = await Promise.allSettled(
           API_URLS.map((url) => fetchProducts(url))
@@ -198,7 +219,9 @@ export default function SearchPage() {
 
         setProducts(uniqueProducts);
         setApiError(false);
-      } catch {
+      } catch (error) {
+        console.error("Search products error:", error);
+
         if (isActive) {
           setApiError(true);
         }
@@ -216,24 +239,29 @@ export default function SearchPage() {
     };
   }, []);
 
-  /* SEARCH BY ANY PART OF PRODUCT NAME */
-
+  // Same exact search rule used by the footer.
   const filteredProducts = useMemo(() => {
-    const searchTerms = normalize(query)
-      .split(" ")
-      .filter(Boolean);
-
-    if (searchTerms.length === 0) {
+    if (!normalize(query)) {
       return [];
     }
 
-    return products.filter((product) => {
-      const productName = normalize(product.name);
+    return products
+      .filter((product) =>
+        matchesProductName(product.name, query)
+      )
+      .sort((a, b) => {
+        const nameA = normalize(a.name);
+        const nameB = normalize(b.name);
+        const normalizedQuery = normalize(query);
 
-      return searchTerms.every((term) =>
-        productName.includes(term)
-      );
-    });
+        if (nameA === normalizedQuery) return -1;
+        if (nameB === normalizedQuery) return 1;
+
+        if (nameA.startsWith(normalizedQuery)) return -1;
+        if (nameB.startsWith(normalizedQuery)) return 1;
+
+        return Number(a.id) - Number(b.id);
+      });
   }, [products, query]);
 
   const hasQuery = query.trim().length > 0;
@@ -249,8 +277,8 @@ export default function SearchPage() {
         minHeight: "100dvh",
         overflowX: "hidden",
         overflowY: "auto",
-        bgcolor: "#FFFAF7",
-        color: "#382D2A",
+        bgcolor: COLORS.background,
+        color: COLORS.text,
         fontFamily: "var(--font-geist-sans), Arial, sans-serif",
       }}
     >
@@ -261,8 +289,8 @@ export default function SearchPage() {
           position: "sticky",
           top: 0,
           zIndex: 5,
-          bgcolor: "#FFFAF7",
-          borderBottom: "1px solid #EDE2DE",
+          bgcolor: COLORS.background,
+          borderBottom: `1px solid ${COLORS.line}`,
         }}
       >
         <Container maxWidth="xl">
@@ -278,7 +306,7 @@ export default function SearchPage() {
             <Typography
               sx={{
                 fontSize: { xs: 9, md: 11 },
-                color: "#987C76",
+                color: COLORS.muted,
                 letterSpacing: "0.16em",
                 fontWeight: 600,
               }}
@@ -291,10 +319,10 @@ export default function SearchPage() {
               href="/"
               sx={{
                 textDecoration: "none",
-                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontFamily: "var(--font-bodoni), Georgia, serif",
                 fontSize: { xs: 23, md: 31 },
                 fontWeight: 500,
-                color: "#6F0936",
+                color: COLORS.burgundy,
                 whiteSpace: "nowrap",
               }}
             >
@@ -306,7 +334,7 @@ export default function SearchPage() {
                 onClick={closeSearch}
                 aria-label="Close search"
                 sx={{
-                  color: "#6F0936",
+                  color: COLORS.burgundy,
                   "&:hover": {
                     bgcolor: "#F1E8E4",
                   },
@@ -338,15 +366,16 @@ export default function SearchPage() {
                 border: "1px solid #9E6F79",
                 bgcolor: "#fff",
                 transition: "border-color 0.2s ease",
+
                 "&:focus-within": {
-                  borderColor: "#6F0936",
-                  boxShadow: "0 0 0 1px #6F0936",
+                  borderColor: COLORS.burgundy,
+                  boxShadow: `0 0 0 1px ${COLORS.burgundy}`,
                 },
               }}
             >
               <SearchIcon
                 sx={{
-                  color: "#6F0936",
+                  color: COLORS.burgundy,
                   fontSize: { xs: 22, md: 25 },
                 }}
               />
@@ -356,13 +385,14 @@ export default function SearchPage() {
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search products..."
+                placeholder="Search products by name..."
                 inputProps={{
                   "aria-label": "Search products by name",
                 }}
                 sx={{
                   fontSize: { xs: 13, md: 16 },
-                  color: "#382D2A",
+                  color: COLORS.text,
+
                   "& input::placeholder": {
                     color: "#A18C85",
                     opacity: 1,
@@ -406,7 +436,7 @@ export default function SearchPage() {
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.15em",
-                  color: "#98736D",
+                  color: COLORS.muted,
                 }}
               >
                 POPULAR SEARCHES
@@ -429,13 +459,14 @@ export default function SearchPage() {
                       py: 1,
                       borderRadius: 0,
                       borderColor: "#DCCBC5",
-                      color: "#6F0936",
+                      color: COLORS.burgundy,
                       fontSize: { xs: 10, md: 11 },
                       fontWeight: 500,
                       letterSpacing: "0.04em",
                       textTransform: "none",
+
                       "&:hover": {
-                        borderColor: "#6F0936",
+                        borderColor: COLORS.burgundy,
                         bgcolor: "#F6ECE9",
                       },
                     }}
@@ -455,7 +486,7 @@ export default function SearchPage() {
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.15em",
-                  color: "#98736D",
+                  color: COLORS.muted,
                 }}
               >
                 EXPLORE CATEGORIES
@@ -483,6 +514,7 @@ export default function SearchPage() {
                       overflow: "hidden",
                       bgcolor: "#F0E8E3",
                       textDecoration: "none",
+
                       "&:hover img": {
                         transform: "scale(1.045)",
                       },
@@ -528,276 +560,222 @@ export default function SearchPage() {
                 ))}
               </Box>
             </Box>
+          </>
+        ) : (
+          <Box sx={{ maxWidth: 950, mx: "auto" }}>
+            {/* SEARCH RESULTS */}
 
-            {loading && (
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                sx={{
+                  fontSize: { xs: 25, md: 34 },
+                  fontFamily: "var(--font-bodoni), Georgia, serif",
+                  color: COLORS.burgundy,
+                }}
+              >
+                Search Results
+              </Typography>
+
+              {!loading && !apiError && (
+                <Typography
+                  sx={{
+                    mt: 0.7,
+                    fontSize: 11,
+                    color: COLORS.muted,
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  {filteredProducts.length} PRODUCTS FOUND
+                </Typography>
+              )}
+            </Box>
+
+            {loading ? (
               <Box
                 sx={{
-                  mt: 4,
+                  minHeight: 220,
                   display: "flex",
-                  justifyContent: "center",
+                  flexDirection: "column",
                   alignItems: "center",
-                  gap: 1.5,
+                  justifyContent: "center",
+                  gap: 2,
                 }}
               >
                 <CircularProgress
-                  size={16}
-                  sx={{ color: "#6F0936" }}
+                  size={27}
+                  sx={{ color: COLORS.burgundy }}
+                />
+
+                <Typography sx={{ fontSize: 12, color: COLORS.muted }}>
+                  Searching products...
+                </Typography>
+              </Box>
+            ) : apiError ? (
+              <Box sx={{ py: 9, textAlign: "center" }}>
+                <Typography sx={{ color: COLORS.burgundy, mb: 1 }}>
+                  We couldn't load the products.
+                </Typography>
+
+                <Typography sx={{ fontSize: 12, color: COLORS.muted }}>
+                  Please check your connection and try again.
+                </Typography>
+              </Box>
+            ) : filteredProducts.length > 0 ? (
+              <Box sx={{ width: "100%" }}>
+                {filteredProducts.map((product) => {
+                  const image = getProductImage(product);
+                  const price = getProductPrice(product);
+
+                  return (
+                    <Box
+                      key={product.id}
+                      component={Link}
+                      href={`/products/${product.id}`}
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: {
+                          xs: "76px minmax(0, 1fr) auto",
+                          sm: "100px minmax(0, 1fr) auto",
+                        },
+                        alignItems: "center",
+                        gap: { xs: 1.5, sm: 2.5 },
+                        py: 1.5,
+                        px: { xs: 0.5, sm: 1.5 },
+                        borderBottom: `1px solid ${COLORS.line}`,
+                        color: "inherit",
+                        textDecoration: "none",
+                        transition: "background-color 0.2s ease",
+
+                        "&:hover": {
+                          bgcolor: "#F7EFEB",
+                        },
+
+                        "&:hover .more-details": {
+                          color: COLORS.burgundy,
+                        },
+                      }}
+                    >
+                      {/* PRODUCT IMAGE */}
+
+                      <Box
+                        sx={{
+                          width: { xs: 76, sm: 100 },
+                          height: { xs: 76, sm: 100 },
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          overflow: "hidden",
+                          bgcolor: "#F2ECE7",
+                        }}
+                      >
+                        {image ? (
+                          <Box
+                            component="img"
+                            src={image}
+                            alt={product.name || "Product"}
+                            loading="lazy"
+                            sx={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "contain",
+                              display: "block",
+                            }}
+                          />
+                        ) : (
+                          <ImageNotSupportedOutlinedIcon
+                            sx={{
+                              color: "#B99D96",
+                              fontSize: 25,
+                            }}
+                          />
+                        )}
+                      </Box>
+
+                      {/* PRODUCT NAME */}
+
+                      <Box
+                        sx={{
+                          minWidth: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 0.7,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: { xs: 12, sm: 15 },
+                            fontWeight: 600,
+                            lineHeight: 1.5,
+                            color: COLORS.text,
+                          }}
+                        >
+                          {product.name}
+                        </Typography>
+
+                        <Typography
+                          className="more-details"
+                          sx={{
+                            fontSize: 10,
+                            fontWeight: 600,
+                            letterSpacing: "0.04em",
+                            color: COLORS.muted,
+                            textDecoration: "underline",
+                            textUnderlineOffset: "3px",
+                            transition: "color 0.2s ease",
+                          }}
+                        >
+                          MORE DETAILS
+                        </Typography>
+                      </Box>
+
+                      {/* PRODUCT PRICE */}
+
+                      <Typography
+                        sx={{
+                          fontSize: { xs: 12, sm: 14 },
+                          fontWeight: 600,
+                          color: COLORS.text,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {price}
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            ) : (
+              <Box sx={{ py: 9, textAlign: "center" }}>
+                <SearchIcon
+                  sx={{
+                    fontSize: 38,
+                    color: "#B99D96",
+                    mb: 1.5,
+                  }}
                 />
 
                 <Typography
                   sx={{
-                    fontSize: 11,
-                    color: "#987C76",
+                    fontSize: 21,
+                    color: COLORS.burgundy,
+                    mb: 1,
+                    fontFamily: "var(--font-bodoni), Georgia, serif",
                   }}
                 >
-                  Loading products...
+                  No products found
                 </Typography>
-              </Box>
-            )}
 
-            {apiError && (
-              <Typography
-                sx={{
-                  mt: 3,
-                  textAlign: "center",
-                  fontSize: 12,
-                  color: "#987C76",
-                }}
-              >
-                Products could not be loaded.
-              </Typography>
-            )}
-          </>
-        ) : (
-          <>
-            {/* SEARCH RESULTS */}
-
-            <Box
-              sx={{
-                maxWidth: 900,
-                mx: "auto",
-              }}
-            >
-              <Box sx={{ mb: 2.5 }}>
                 <Typography
                   sx={{
-                    fontSize: { xs: 23, md: 30 },
-                    fontFamily: "Georgia, 'Times New Roman', serif",
-                    color: "#6F0936",
+                    fontSize: 12,
+                    color: COLORS.muted,
                   }}
                 >
-                  Search Results
+                  Try another product name.
                 </Typography>
-
-                {!loading && !apiError && (
-                  <Typography
-                    sx={{
-                      mt: 0.7,
-                      fontSize: 11,
-                      color: "#987C76",
-                      letterSpacing: "0.06em",
-                    }}
-                  >
-                    {filteredProducts.length} PRODUCTS FOUND
-                  </Typography>
-                )}
               </Box>
-
-              {loading ? (
-                <Box
-                  sx={{
-                    minHeight: 220,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 2,
-                  }}
-                >
-                  <CircularProgress
-                    size={27}
-                    sx={{ color: "#6F0936" }}
-                  />
-
-                  <Typography sx={{ fontSize: 12, color: "#987C76" }}>
-                    Searching products...
-                  </Typography>
-                </Box>
-              ) : apiError ? (
-                <Box
-                  sx={{
-                    py: 9,
-                    textAlign: "center",
-                  }}
-                >
-                  <Typography sx={{ color: "#6F0936", mb: 1 }}>
-                    We couldn't load the products.
-                  </Typography>
-
-                  <Typography sx={{ fontSize: 12, color: "#987C76" }}>
-                    Please check your connection and try again.
-                  </Typography>
-                </Box>
-              ) : filteredProducts.length > 0 ? (
-                <Box sx={{ width: "100%" }}>
-                  {filteredProducts.map((product) => {
-                    const image = getProductImage(product);
-                    const price = getProductPrice(product);
-
-                    return (
-                      <Box
-                        key={product.id}
-                        component={Link}
-                        href={`/products/${product.id}`}
-                        sx={{
-                          display: "grid",
-                          gridTemplateColumns: {
-                            xs: "76px minmax(0, 1fr) auto",
-                            sm: "96px minmax(0, 1fr) auto",
-                          },
-                          alignItems: "center",
-                          gap: { xs: 1.5, sm: 2.5 },
-                          py: 1.5,
-                          px: { xs: 0.5, sm: 1.5 },
-                          borderBottom: "1px solid #EDE2DE",
-                          color: "inherit",
-                          textDecoration: "none",
-                          transition: "background-color 0.2s ease",
-                          "&:hover": {
-                            bgcolor: "#F7EFEB",
-                          },
-                          "&:hover .more-details": {
-                            color: "#6F0936",
-                          },
-                        }}
-                      >
-                        {/* PRODUCT IMAGE */}
-
-                        <Box
-                          sx={{
-                            width: { xs: 76, sm: 96 },
-                            height: { xs: 76, sm: 96 },
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            overflow: "hidden",
-                            bgcolor: "#F2ECE7",
-                          }}
-                        >
-                          {image ? (
-                            <Box
-                              component="img"
-                              src={image}
-                              alt={product.name || "Product"}
-                              loading="lazy"
-                              sx={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "contain",
-                                display: "block",
-                              }}
-                            />
-                          ) : (
-                            <ImageNotSupportedOutlinedIcon
-                              sx={{
-                                color: "#B99D96",
-                                fontSize: 25,
-                              }}
-                            />
-                          )}
-                        </Box>
-
-                        {/* PRODUCT NAME */}
-
-                        <Box
-                          sx={{
-                            minWidth: 0,
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 0.7,
-                          }}
-                        >
-                          <Typography
-                            sx={{
-                              fontSize: { xs: 12, sm: 14 },
-                              fontWeight: 600,
-                              lineHeight: 1.5,
-                              color: "#382D2A",
-                            }}
-                          >
-                            {product.name}
-                          </Typography>
-
-                          <Typography
-                            className="more-details"
-                            sx={{
-                              fontSize: 10,
-                              fontWeight: 600,
-                              letterSpacing: "0.04em",
-                              color: "#90736D",
-                              textDecoration: "underline",
-                              textUnderlineOffset: "3px",
-                              transition: "color 0.2s ease",
-                            }}
-                          >
-                            MORE DETAILS
-                          </Typography>
-                        </Box>
-
-                        {/* PRODUCT PRICE */}
-
-                        <Typography
-                          sx={{
-                            fontSize: { xs: 12, sm: 14 },
-                            fontWeight: 600,
-                            color: "#382D2A",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {price}
-                        </Typography>
-                      </Box>
-                    );
-                  })}
-                </Box>
-              ) : (
-                <Box
-                  sx={{
-                    py: 9,
-                    textAlign: "center",
-                  }}
-                >
-                  <SearchIcon
-                    sx={{
-                      fontSize: 35,
-                      color: "#B99D96",
-                      mb: 1.5,
-                    }}
-                  />
-
-                  <Typography
-                    sx={{
-                      fontSize: 19,
-                      color: "#6F0936",
-                      mb: 1,
-                      fontFamily: "Georgia, 'Times New Roman', serif",
-                    }}
-                  >
-                    No products found
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      fontSize: 12,
-                      color: "#987C76",
-                    }}
-                  >
-                    Try searching with another product name.
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </>
+            )}
+          </Box>
         )}
       </Container>
     </Box>
