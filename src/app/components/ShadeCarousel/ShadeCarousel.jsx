@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import {
 } from "@mui/material";
 
 import ShadeCarouselSkeleton from "../Skeletons/ShadeCarouselSkeleton";
+import { useCartStore } from "../../store/useCartStore";
 
 const API_URL =
   "https://6b14132bfcefbeb981f43a38.mockapi.io/products";
@@ -75,6 +77,8 @@ export default function ShadeCarousel() {
   const startX = useRef(0);
   const dragOffsetRef = useRef(0);
 
+  const addItem = useCartStore((state) => state.addItem);
+
   const [loading, setLoading] = useState(true);
 
   const [product, setProduct] = useState({
@@ -101,6 +105,12 @@ export default function ShadeCarousel() {
 
   const productUrl = (shade) =>
     `/products/${product.id}?shade=${encodeURIComponent(shade)}`;
+
+  const handleAddToBag = () => {
+    if (!product || !activeVariant) return;
+
+    addItem(product, activeVariant.name);
+  };
 
   // ==========================================
   // LOAD PRODUCT FROM API
@@ -143,6 +153,7 @@ export default function ShadeCarousel() {
           );
 
           setProduct({
+            ...item,
             id: item.id,
             name: item.name || "Flushed Lip Stain",
             price: item.price || 22,
@@ -623,8 +634,7 @@ export default function ShadeCarousel() {
         </Typography>
 
         <Button
-          component={Link}
-          href={productUrl(activeVariant?.name || "Almond")}
+          onClick={handleAddToBag}
           sx={{
             width: "100%",
             maxWidth: 515,

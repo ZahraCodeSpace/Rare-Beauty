@@ -5,7 +5,9 @@ import { useState } from "react";
 import Link from "next/link";
 
 import {
+  Alert,
   AppBar,
+  Badge,
   Box,
   Button,
   Container,
@@ -14,6 +16,7 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  Snackbar,
   Stack,
   Toolbar,
   Typography,
@@ -24,6 +27,9 @@ import SearchIcon from "@mui/icons-material/Search";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
+
+import CartDrawer from "../CartDrawer/CartDrawer";
+import { useCartStore } from "../../store/useCartStore";
 
 const mainColor = "#6F0936";
 const menuFont = '"Helvetica Neue", "Avenir Next", Arial, sans-serif';
@@ -232,6 +238,7 @@ function desktopPanelSx(isOpen, maxHeight = 520) {
 }
 
 /* DESKTOP LINKS */
+
 function DesktopLinks({ items, onNavigate, uppercase = false }) {
   return (
     <Stack
@@ -263,6 +270,7 @@ function DesktopLinks({ items, onNavigate, uppercase = false }) {
 }
 
 /* MOBILE LINKS */
+
 function MobileLinkList({
   items,
   onNavigate,
@@ -297,6 +305,7 @@ function MobileLinkList({
 }
 
 /* MOBILE MENU IMAGE */
+
 function MobileMenuImage({ src, alt, position = "center" }) {
   return (
     <Box
@@ -329,6 +338,7 @@ function MobileMenuImage({ src, alt, position = "center" }) {
 }
 
 /* MOBILE MENU SECTION */
+
 function MobileMenuSection({ title, children, border = true }) {
   return (
     <Box
@@ -346,10 +356,27 @@ function MobileMenuSection({ title, children, border = true }) {
   );
 }
 
+/* HEADER */
+
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  /* CART STORE */
+
+  const cartItems = useCartStore((state) => state.items);
+  const notification = useCartStore((state) => state.notification);
+  const clearNotification = useCartStore(
+    (state) => state.clearNotification
+  );
+
+  const itemCount = cartItems.reduce(
+    (total, item) => total + (Number(item.quantity) || 0),
+    0
+  );
 
   /* DESKTOP MENU STATES */
+
   const [shopOpen, setShopOpen] = useState(false);
   const [giftsOpen, setGiftsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -361,6 +388,7 @@ export default function Header() {
     gifts = منوی Gifts باز
     about = منوی About باز
   */
+
   const [mobileOpenSection, setMobileOpenSection] = useState(null);
 
   const closeMobileMenu = () => {
@@ -427,6 +455,7 @@ export default function Header() {
       }}
     >
       {/* MAIN HEADER */}
+
       <AppBar
         position="relative"
         onMouseLeave={closeDesktopMenus}
@@ -464,6 +493,7 @@ export default function Header() {
             }}
           >
             {/* LEFT SIDE */}
+
             <Box
               sx={{
                 flex: 1,
@@ -472,6 +502,7 @@ export default function Header() {
               }}
             >
               {/* MOBILE MENU BUTTON */}
+
               <IconButton
                 disableRipple
                 onClick={() =>
@@ -488,6 +519,7 @@ export default function Header() {
               </IconButton>
 
               {/* DESKTOP NAVIGATION */}
+
               <Stack
                 direction="row"
                 spacing={{ md: 2.2, lg: 3.2 }}
@@ -541,6 +573,7 @@ export default function Header() {
             </Box>
 
             {/* CENTER LOGO */}
+
             <Typography
               component={Link}
               href="/"
@@ -561,6 +594,7 @@ export default function Header() {
             </Typography>
 
             {/* RIGHT SIDE ICONS */}
+
             <Stack
               direction="row"
               spacing={{ xs: 0, md: 1 }}
@@ -571,6 +605,7 @@ export default function Header() {
               }}
             >
               {/* SEARCH */}
+
               <IconButton
                 disableRipple
                 component={Link}
@@ -580,20 +615,41 @@ export default function Header() {
                 <SearchIcon />
               </IconButton>
 
-              {/* SHOPPING BAG */}
-              <IconButton
-                disableRipple
-                component={Link}
-                href="/cart"
-                aria-label="Shopping cart"
+              {/* SHOPPING BAG WITH ITEM COUNT */}
+
+              <Badge
+                badgeContent={itemCount}
+                invisible={itemCount === 0}
+                max={99}
+                overlap="circular"
+                sx={{
+                  "& .MuiBadge-badge": {
+                    bgcolor: "#6F0936",
+                    color: "#fff",
+                    fontSize: 9,
+                    fontWeight: 700,
+                    minWidth: 17,
+                    height: 17,
+                    border: "1px solid #fffdfb",
+                    top: 5,
+                    right: 5,
+                  },
+                }}
               >
-                <ShoppingBagOutlinedIcon />
-              </IconButton>
+                <IconButton
+                  disableRipple
+                  onClick={() => setCartOpen(true)}
+                  aria-label={`Shopping bag, ${itemCount} items`}
+                >
+                  <ShoppingBagOutlinedIcon />
+                </IconButton>
+              </Badge>
             </Stack>
           </Toolbar>
         </Container>
 
         {/* DESKTOP SHOP MEGA MENU */}
+
         <Box
           onMouseEnter={showShopMenu}
           role="region"
@@ -660,6 +716,7 @@ export default function Header() {
             </Box>
 
             {/* SHOP IMAGE */}
+
             <Box
               sx={{
                 position: "relative",
@@ -688,6 +745,7 @@ export default function Header() {
         </Box>
 
         {/* DESKTOP GIFTS MEGA MENU */}
+
         <Box
           onMouseEnter={showGiftsMenu}
           role="region"
@@ -705,6 +763,7 @@ export default function Header() {
             }}
           >
             {/* GIFTS IMAGE */}
+
             <Box
               sx={{
                 position: "relative",
@@ -746,6 +805,7 @@ export default function Header() {
         </Box>
 
         {/* DESKTOP ABOUT MEGA MENU */}
+
         <Box
           onMouseEnter={showAboutMenu}
           role="region"
@@ -763,6 +823,7 @@ export default function Header() {
             }}
           >
             {/* ABOUT IMAGE */}
+
             <Box
               sx={{
                 position: "relative",
@@ -805,6 +866,7 @@ export default function Header() {
       </AppBar>
 
       {/* MOBILE DRAWER */}
+
       <Drawer
         anchor="left"
         open={open}
@@ -852,6 +914,7 @@ export default function Header() {
         >
           <List disablePadding>
             {/* MOBILE SHOP */}
+
             <ListItemButton
               disableRipple
               onClick={() => toggleMobileSection("shop")}
@@ -931,6 +994,7 @@ export default function Header() {
             </Collapse>
 
             {/* MOBILE GIFTS */}
+
             <ListItemButton
               disableRipple
               onClick={() => toggleMobileSection("gifts")}
@@ -995,6 +1059,7 @@ export default function Header() {
             </Collapse>
 
             {/* MOBILE ABOUT */}
+
             <ListItemButton
               disableRipple
               onClick={() => toggleMobileSection("about")}
@@ -1059,6 +1124,7 @@ export default function Header() {
             </Collapse>
 
             {/* BLOG */}
+
             {otherMenuItems.map((item) => (
               <ListItemButton
                 key={item.title}
@@ -1094,6 +1160,56 @@ export default function Header() {
           </List>
         </Box>
       </Drawer>
+
+      {/* SHOPPING BAG DRAWER */}
+
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+      />
+
+      {/* GLOBAL CART NOTIFICATION */}
+
+      <Snackbar
+        key={notification?.id || "cart-notification"}
+        open={Boolean(notification)}
+        autoHideDuration={2600}
+        onClose={(_, reason) => {
+          if (reason !== "clickaway") {
+            clearNotification();
+          }
+        }}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "center",
+        }}
+      >
+        <Alert
+          onClose={clearNotification}
+          severity={
+            notification?.message?.toLowerCase().includes("coming")
+              ? "info"
+              : "success"
+          }
+          variant="filled"
+          sx={{
+            bgcolor: "#6F0936",
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.02em",
+            boxShadow: "0 5px 20px rgba(65, 26, 43, 0.2)",
+            "& .MuiAlert-icon": {
+              color: "#fff",
+            },
+            "& .MuiAlert-action": {
+              color: "#fff",
+            },
+          }}
+        >
+          {notification?.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

@@ -7,6 +7,8 @@ import { Box, Container, Typography, Button } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 
+import { useCartStore } from "../../store/useCartStore";
+
 import "swiper/css";
 
 const PRODUCTS = [
@@ -270,6 +272,8 @@ export default function HomeSlider() {
   const [hoveredId, setHoveredId] = useState(null);
   const swiperRef = useRef(null);
 
+  const addItem = useCartStore((state) => state.addItem);
+
   const [selectedShades, setSelectedShades] = useState(() =>
     Object.fromEntries(
       PRODUCTS.map((product) => [
@@ -284,6 +288,12 @@ export default function HomeSlider() {
       ...previous,
       [productId]: shade,
     }));
+  };
+
+  /* ADD PRODUCT TO BAG */
+
+  const handleAddToBag = (product, selectedShade) => {
+    addItem(product, selectedShade);
   };
 
   return (
@@ -607,9 +617,12 @@ export default function HomeSlider() {
                           )}
                         </Box>
 
+                        {/* ADD TO BAG */}
+
                         <Button
-                          component={Link}
-                          href={productUrl}
+                          onClick={() =>
+                            handleAddToBag(product, selectedShade)
+                          }
                           variant="contained"
                           disableElevation
                           fullWidth
@@ -670,6 +683,7 @@ export default function HomeSlider() {
           </Swiper>
 
           {/* Previous Arrow */}
+
           <Box
             component="button"
             type="button"
@@ -698,6 +712,7 @@ export default function HomeSlider() {
           </Box>
 
           {/* Next Arrow */}
+
           <Box
             component="button"
             type="button"

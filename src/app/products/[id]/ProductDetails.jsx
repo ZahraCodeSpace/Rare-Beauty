@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -21,6 +22,7 @@ import KeyboardArrowUpRoundedIcon from "@mui/icons-material/KeyboardArrowUpRound
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 
 import YouMayAlsoLike from "../../components/YouMayAlsoLike/YouMayAlsoLike";
+import { useCartStore } from "../../store/useCartStore";
 
 const FONT = '"Jost", "Futura PT", "Century Gothic", sans-serif';
 
@@ -327,6 +329,12 @@ export default function ProductDetails({
   const galleryRef = useRef(null);
 
   // ==========================================
+  // CART STORE
+  // ==========================================
+
+  const addItem = useCartStore((state) => state.addItem);
+
+  // ==========================================
   // VARIANTS
   // ==========================================
 
@@ -383,7 +391,6 @@ export default function ProductDetails({
   // ==========================================
 
   const [quantity, setQuantity] = useState(1);
-  const [bagMessage, setBagMessage] = useState("");
   const [expandedIngredient, setExpandedIngredient] = useState(null);
 
   // ==========================================
@@ -485,6 +492,23 @@ export default function ProductDetails({
   useEffect(() => {
     setExpandedIngredient(null);
   }, [product.id]);
+
+  // ==========================================
+  // ADD PRODUCT TO BAG
+  // ==========================================
+
+  const handleAddToBag = () => {
+    const selectedQuantity = Math.max(
+      1,
+      Math.floor(Number(quantity) || 1)
+    );
+
+    for (let index = 0; index < selectedQuantity; index += 1) {
+      addItem(product, selectedVariant);
+    }
+
+    setQuantity(1);
+  };
 
   // ==========================================
   // PRODUCT VIDEO PLAYBACK
@@ -594,7 +618,6 @@ export default function ProductDetails({
 
   const handleMediaClick = (item) => {
     setSelectedMedia(item);
-    setBagMessage("");
 
     const index = mediaItems.findIndex(
       (media) =>
@@ -629,7 +652,6 @@ export default function ProductDetails({
     setSelectedMedia(null);
     setThumbnailStart(0);
     setIsVideoPlaying(true);
-    setBagMessage("");
   };
 
   // ==========================================
@@ -1558,11 +1580,7 @@ export default function ProductDetails({
 
               <Button
                 disableElevation
-                onClick={() =>
-                  setBagMessage(
-                    "Cart connection will be added in the final step."
-                  )
-                }
+                onClick={handleAddToBag}
                 sx={{
                   height: 48,
                   minWidth: 0,
@@ -1602,18 +1620,6 @@ export default function ProductDetails({
                 </Typography>
               </Button>
             </Box>
-
-            {bagMessage && (
-              <Typography
-                sx={{
-                  fontSize: 12,
-                  color: COLORS.muted,
-                  mb: 1,
-                }}
-              >
-                {bagMessage}
-              </Typography>
-            )}
           </Box>
         </Box>
 
