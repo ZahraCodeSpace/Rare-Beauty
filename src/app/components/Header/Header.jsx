@@ -22,7 +22,6 @@ import {
 
 import SearchIcon from "@mui/icons-material/Search";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
-import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -571,20 +570,17 @@ export default function Header() {
                 alignItems: "center",
               }}
             >
-              <IconButton disableRipple aria-label="Search">
+              {/* SEARCH */}
+              <IconButton
+                disableRipple
+                component={Link}
+                href="/search"
+                aria-label="Search"
+              >
                 <SearchIcon />
               </IconButton>
 
-              <IconButton
-                disableRipple
-                aria-label="Account"
-                sx={{
-                  display: { xs: "none", sm: "flex" },
-                }}
-              >
-                <AccountCircleOutlinedIcon />
-              </IconButton>
-
+              {/* SHOPPING BAG */}
               <IconButton
                 disableRipple
                 component={Link}
