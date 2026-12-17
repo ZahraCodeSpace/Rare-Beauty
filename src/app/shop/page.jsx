@@ -32,9 +32,23 @@ const CATEGORY_LABELS = {
   makeup: "Makeup",
 };
 
-// Same products displayed in the homepage Best Sellers slider.
+const CATEGORY_EYEBROWS = {
+  "best-sellers": "CUSTOMER FAVORITES",
+  skincare: "SKINCARE ESSENTIALS",
+  "lip-care": "LIP CARE ESSENTIALS",
+  makeup: "MAKEUP COLLECTION",
+};
+
 const BEST_SELLER_IDS = new Set([
-  "15", "2", "3", "5", "17", "13", "12", "11", "14",
+  "15",
+  "2",
+  "3",
+  "5",
+  "17",
+  "13",
+  "12",
+  "11",
+  "14",
 ]);
 
 function normalize(value) {
@@ -61,10 +75,7 @@ function collectText(value, result = []) {
   if (typeof parsed === "string" || typeof parsed === "number") {
     const text = String(parsed).trim();
 
-    if (
-      text &&
-      normalize(text) !== "full ingredient list"
-    ) {
+    if (text && normalize(text) !== "full ingredient list") {
       result.push(text);
     }
 
@@ -100,7 +111,6 @@ function getProductCategory(product) {
 
   const declaredText = declaredCategories.join(" ");
 
-  // Use an explicit category when it is clearly defined.
   if (/\b(lip care|lipcare|lips)\b/.test(declaredText)) {
     return "lip-care";
   }
@@ -119,8 +129,6 @@ function getProductCategory(product) {
     return "skincare";
   }
 
-  // Current API records do not consistently expose a category.
-  // Fall back to the product name.
   const name = normalize(product.name);
 
   if (
@@ -135,7 +143,6 @@ function getProductCategory(product) {
     return "makeup";
   }
 
-  // Remaining products are treated as skincare.
   return "skincare";
 }
 
@@ -268,12 +275,15 @@ export default async function ShopPage({ searchParams }) {
   let pageDescription =
     "Discover your everyday skincare and makeup essentials.";
 
+  let eyebrow = "EXPLORE THE COLLECTION";
+
   if (category && CATEGORY_LABELS[category]) {
     pageTitle = CATEGORY_LABELS[category];
+    eyebrow = CATEGORY_EYEBROWS[category];
 
     const descriptions = {
       "best-sellers":
-        "Discover the products everyone loves.",
+        "Discover some of our most-loved beauty and skincare essentials.",
       skincare:
         "Explore everyday skincare essentials for your routine.",
       "lip-care":
@@ -287,6 +297,7 @@ export default async function ShopPage({ searchParams }) {
 
   if (maxPrice !== null) {
     pageTitle = `Gifts Under $${maxPrice}`;
+    eyebrow = "THE GIFT EDIT";
     pageDescription =
       "Thoughtful little luxuries, made for gifting.";
   } else if (benefit) {
@@ -294,12 +305,16 @@ export default async function ShopPage({ searchParams }) {
       BENEFIT_LABELS[benefit.replace(/\s+/g, "-")] ||
       benefit.replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+    eyebrow = "THE BENEFITS EDIT";
+
     pageDescription =
       `Discover products selected for ${pageTitle.toLowerCase()}.`;
   } else if (ingredient) {
     pageTitle =
       INGREDIENT_LABELS[ingredient.replace(/\s+/g, "-")] ||
       ingredient.replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+    eyebrow = "INGREDIENT SPOTLIGHT";
 
     pageDescription =
       `Explore products featuring ${pageTitle}.`;
@@ -310,71 +325,129 @@ export default async function ShopPage({ searchParams }) {
       sx={{
         minHeight: "70vh",
         bgcolor: "#fff",
-        pt: { xs: 5, md: 8 },
-        pb: { xs: 8, md: 12 },
+        pt: {
+          xs: 3,
+          sm: 3.5,
+          md: 4,
+        },
+        pb: {
+          xs: 7,
+          md: 10,
+        },
       }}
     >
       <Container maxWidth="xl">
-        {/* PAGE HEADING */}
+        {/* COLLECTION HEADER */}
 
         <Box
           sx={{
-            textAlign: "center",
-            mb: { xs: 4, md: 6 },
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            gap: 2,
+            pb: {
+              xs: 2,
+              md: 2.5,
+            },
+            borderBottom: "1px solid rgba(111, 9, 54, 0.22)",
           }}
         >
-          <Typography
-            sx={{
-              fontSize: 10,
-              letterSpacing: "0.2em",
-              fontWeight: 700,
-              color: "#A17D75",
-              mb: 1.5,
-            }}
-          >
-            RARE BEAUTY
-          </Typography>
+          {/* LEFT: EYEBROW AND TITLE */}
 
-          <Typography
-            component="h1"
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: 9,
+                  sm: 10,
+                  md: 11,
+                },
+                fontWeight: 700,
+                letterSpacing: "0.17em",
+                color: "#A17D75",
+                mb: {
+                  xs: 0.5,
+                  md: 0.8,
+                },
+              }}
+            >
+              {eyebrow}
+            </Typography>
+
+            <Typography
+              component="h1"
+              sx={{
+                fontFamily:
+                  '"Bodoni Moda", "Bodoni Moda Fallback", serif',
+               fontSize: {
+  xs: 26,
+  sm: 32,
+  md: 34,
+},
+                fontWeight: 500,
+                color: "#382D2A",
+                letterSpacing: "-0.035em",
+                lineHeight: 1.1,
+              }}
+            >
+              {pageTitle}
+            </Typography>
+          </Box>
+
+          {/* RIGHT: PRODUCT COUNT */}
+
+          <Box
             sx={{
-              fontFamily: "var(--font-geist-sans), Arial, sans-serif",
-              fontSize: {
-                xs: 30,
-                sm: 38,
-                md: 46,
+              flexShrink: 0,
+              textAlign: "right",
+              pb: {
+                xs: 0.5,
+                md: 1,
               },
-              fontWeight: 500,
-              color: "#382D2A",
-              letterSpacing: "-0.04em",
-              lineHeight: 1.2,
             }}
           >
-            {pageTitle}
-          </Typography>
-
-          <Typography
-            sx={{
-              mt: 1.5,
-              fontSize: { xs: 12, md: 14 },
-              color: "#82736E",
-              lineHeight: 1.8,
-            }}
-          >
-            {pageDescription}
-          </Typography>
-
-          <Typography
-            sx={{
-              mt: 2,
-              fontSize: 11,
-              color: "#A18F88",
-              letterSpacing: "0.04em",
-            }}
-          >
-            {filteredProducts.length} PRODUCTS
-          </Typography>
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: 10,
+                  sm: 11,
+                  md: 12,
+                },
+                fontWeight: 600,
+                letterSpacing: "0.12em",
+                color: "#82736E",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {filteredProducts.length} PRODUCTS
+            </Typography>
+          </Box>
         </Box>
+
+        {/* DESCRIPTION UNDER THE DIVIDER */}
+
+        <Typography
+          sx={{
+            mt: {
+              xs: 1.5,
+              md: 1.8,
+            },
+            mb: {
+              xs: 3,
+              md: 3.5,
+            },
+            maxWidth: 520,
+            fontSize: {
+              xs: 11,
+              sm: 12,
+              md: 13,
+            },
+            lineHeight: 1.8,
+            color: "#82736E",
+          }}
+        >
+          {pageDescription}
+        </Typography>
 
         {/* PRODUCTS */}
 
@@ -439,8 +512,15 @@ export default async function ShopPage({ searchParams }) {
                 md: "repeat(3, minmax(0, 1fr))",
                 lg: "repeat(4, minmax(0, 1fr))",
               },
-              columnGap: { xs: 1.5, sm: 2.5, md: 3 },
-              rowGap: { xs: 4, md: 6 },
+              columnGap: {
+                xs: 1.5,
+                sm: 2.5,
+                md: 3,
+              },
+              rowGap: {
+                xs: 4,
+                md: 6,
+              },
               width: "100%",
             }}
           >
